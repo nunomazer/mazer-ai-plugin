@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "title": "Fila de reenvio com intervalo crescente",
+  "one_line": "Mensagens que falham passam a ser reenviadas com intervalo crescente e, ao esgotar o limite, vão para uma fila de falhas.",
+  "target": {
+    "type": "branch",
+    "objective": "evaluate",
+    "source": "feature/reenvio-com-intervalo"
+  },
+  "narrative": "problem_solution",
+  "view": {
+    "formats": [
+      "text",
+      "quiz",
+      "diagram",
+      "interactive"
+    ]
+  },
+  "analysis": {
+    "insight": "O reenvio deixa de ser uma repetição imediata e passa a respeitar o tempo de recuperação do destino.",
+    "problem": "Falhas temporárias do destino geravam rajadas de reenvios que agravavam a instabilidade.",
+    "key_decision": "Persistir a contagem de tentativas no registro da mensagem e calcular o próximo horário a partir dela.",
+    "example": "Uma mensagem que falha três vezes é reenviada após 2, 4 e 8 minutos; na quinta falha vai para a fila de falhas.",
+    "misconception": "Achar que o intervalo crescente atrasa mensagens saudáveis; ele só vale após uma falha.",
+    "objection": "Um limite fixo de tentativas pode descartar mensagens que se recuperariam mais tarde; por isso elas vão para análise manual.",
+    "mechanism": [
+      "A falha incrementa a contagem de tentativas.",
+      "O próximo horário é calculado com base na contagem.",
+      "Ao atingir o limite, a mensagem é movida para a fila de falhas."
+    ],
+    "limits": [
+      "Não há reprocessamento automático da fila de falhas.",
+      "O intervalo máximo é fixo e não configurável nesta versão."
+    ]
+  },
+  "complexity": {
+    "preview": [
+      {
+        "indicator": "Arquivos alterados",
+        "level": "low",
+        "reason": "A mudança se concentra no serviço de reenvio e em uma migração."
+      },
+      {
+        "indicator": "Risco de regressão",
+        "level": "medium",
+        "reason": "O fluxo de falhas passa a ter um novo destino."
+      }
+    ],
+    "final": []
+  },
+  "chapters": [
+    {
+      "id": "intervalo-crescente",
+      "title": "Intervalo crescente",
+      "kind": "concept",
+      "plain": "Quando um serviço externo está instável, tentar de novo a cada segundo só piora a situação para todos. O intervalo crescente dá tempo para o serviço se recuperar e evita que mensagens de clientes se percam ou fiquem presas por mais tempo.",
+      "body": "Cada falha **dobra** o tempo de espera antes da próxima tentativa.\n\nA contagem fica no registro da mensagem, então o cálculo sobrevive a reinícios do worker.",
+      "evidence": [
+        "services/resend.py: função next_attempt_at",
+        "migrations: coluna attempts"
+      ],
+      "figures": [
+        {
+          "type": "sequence",
+          "title": "Fluxo entre o serviço, a fila e o destino",
+          "caption": "A falha do destino só aumenta a contagem e agenda a próxima tentativa.",
+          "participants": ["Serviço de reenvio", "Fila", "Destino"],
+          "steps": [
+            { "from": "Serviço de reenvio", "to": "Destino", "label": "Envia a mensagem", "tone": "normal" },
+            { "from": "Destino", "to": "Serviço de reenvio", "label": "Responde com erro temporário", "tone": "fail" },
+            { "from": "Serviço de reenvio", "to": "Serviço de reenvio", "label": "Soma 1 à contagem de tentativas", "tone": "warn" },
+            { "from": "Serviço de reenvio", "to": "Fila", "label": "Agenda o próximo horário", "tone": "ok" }
+          ]
+        }
+      ],
+      "interactive": [
+        {
+          "title": "Simular as falhas de uma mensagem",
+          "caption": "Exemplo ilustrativo: a espera inicial de 1 minuto não vem da fonte.",
+          "description": "Clique em Registrar falha várias vezes e observe a espera dobrar a cada falha. Recomeçar volta a contagem a zero.",
+          "html": "<p><button type=\"button\" id=\"falha\">Registrar falha</button> <button type=\"button\" id=\"zerar\">Recomeçar</button></p><p id=\"estado\"></p><ol id=\"lista\"></ol>",
+          "css": "#estado { color: var(--accent); font-weight: 600; }",
+          "js": "var falhas = 0;\nvar estado = document.getElementById('estado');\nvar lista = document.getElementById('lista');\nfunction desenhar() {\n  estado.textContent = falhas ? 'Falhas: ' + falhas + '. Próxima espera: ' + Math.pow(2, falhas - 1) + ' min.' : 'Nenhuma falha registrada.';\n}\ndocument.getElementById('falha').addEventListener('click', function () {\n  falhas += 1;\n  var item = document.createElement('li');\n  item.textContent = 'Falha ' + falhas + ': espera de ' + Math.pow(2, falhas - 1) + ' min';\n  lista.appendChild(item);\n  desenhar();\n});\ndocument.getElementById('zerar').addEventListener('click', function () {\n  falhas = 0;\n  lista.textContent = '';\n  desenhar();\n});\ndesenhar();"
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Para que serve o intervalo crescente entre tentativas de reenvio?",
+          "axis": "purpose",
+          "options": [
+            {
+              "text": "Evitar sobrecarregar o serviço de destino enquanto ele está instável",
+              "correct": true,
+              "explanation": "Correto: o intervalo dá tempo para a recuperação do destino."
+            },
+            {
+              "text": "Garantir que as mensagens sejam entregues fora de ordem",
+              "correct": false,
+              "explanation": "Incorreto: a ordem não é o objetivo do intervalo."
+            },
+            {
+              "text": "Reduzir o tamanho das mensagens armazenadas",
+              "correct": false,
+              "explanation": "Incorreto: o intervalo não altera o conteúdo das mensagens."
+            }
+          ]
+        },
+        {
+          "question": "Onde a contagem de tentativas de uma mensagem é guardada?",
+          "axis": "implementation",
+          "inference": "por leitura de `services/resend.py`",
+          "options": [
+            {
+              "text": "Em memória, dentro do processo do worker",
+              "correct": false,
+              "explanation": "Incorreto: isso se perderia a cada reinício do worker."
+            },
+            {
+              "text": "No próprio registro da mensagem, na coluna de tentativas",
+              "correct": true,
+              "explanation": "Correto: a contagem persistida sobrevive a reinícios e é lida a cada ciclo."
+            },
+            {
+              "text": "Em um arquivo de log rotativo",
+              "correct": false,
+              "explanation": "Incorreto: logs não são lidos para decidir o reenvio."
+            }
+          ]
+        }
+      ],
+      "final_quiz": []
+    },
+    {
+      "id": "fila-de-falhas",
+      "title": "Fila de falhas",
+      "kind": "content",
+      "plain": "",
+      "body": "Ao atingir o limite, a mensagem é movida para a fila de falhas e fica disponível para análise manual.\n\nInferência: o reprocessamento manual fica a cargo de quem opera o worker.",
+      "evidence": [
+        "services/resend.py: função move_to_failed"
+      ],
+      "figures": [
+        {
+          "type": "flow",
+          "title": "O que acontece com uma mensagem que falha",
+          "caption": "Ao atingir o limite, a mensagem sai do ciclo de reenvio.",
+          "steps": [
+            { "text": "A mensagem falha no envio", "tone": "normal", "branch": null },
+            {
+              "text": "A contagem está abaixo do limite?",
+              "tone": "normal",
+              "branch": { "when": "o limite foi atingido", "text": "A mensagem vai para a fila de falhas", "tone": "fail" }
+            },
+            { "text": "O próximo horário é calculado", "tone": "normal", "branch": null },
+            { "text": "A mensagem é reenviada", "tone": "ok", "branch": null }
+          ]
+        },
+        {
+          "type": "bpmn",
+          "title": "Reenvio entre o serviço, o destino e a operação",
+          "caption": "A decisão sobre o limite define se a mensagem volta ao envio ou segue para a operação.",
+          "lanes": ["Serviço de reenvio", "Destino", "Operação"],
+          "nodes": [
+            { "id": "inicio", "kind": "start", "lane": "Serviço de reenvio", "text": "Mensagem pronta", "tone": "normal" },
+            { "id": "envia", "kind": "task", "lane": "Serviço de reenvio", "text": "Envia a mensagem", "tone": "normal" },
+            { "id": "aceitou", "kind": "exclusive", "lane": "Destino", "text": "O destino aceitou?", "tone": "normal" },
+            { "id": "entregue", "kind": "end", "lane": "Destino", "text": "Entrega concluída", "tone": "ok" },
+            { "id": "limite", "kind": "exclusive", "lane": "Serviço de reenvio", "text": "A contagem está abaixo do limite?", "tone": "normal" },
+            { "id": "agenda", "kind": "task", "lane": "Serviço de reenvio", "text": "Agenda o próximo horário", "tone": "warn" },
+            { "id": "divide", "kind": "parallel", "lane": "Operação", "text": "Separa as duas ações", "tone": "normal" },
+            { "id": "move", "kind": "task", "lane": "Operação", "text": "Move para a fila de falhas", "tone": "fail" },
+            { "id": "avisa", "kind": "task", "lane": "Operação", "text": "Avisa quem opera o worker", "tone": "normal" },
+            { "id": "analise", "kind": "end", "lane": "Operação", "text": "Aguarda análise manual", "tone": "warn" }
+          ],
+          "flows": [
+            { "from": "inicio", "to": "envia", "label": "" },
+            { "from": "envia", "to": "aceitou", "label": "" },
+            { "from": "aceitou", "to": "entregue", "label": "sim" },
+            { "from": "aceitou", "to": "limite", "label": "não" },
+            { "from": "limite", "to": "agenda", "label": "sim" },
+            { "from": "limite", "to": "divide", "label": "não" },
+            { "from": "agenda", "to": "envia", "label": "nova tentativa" },
+            { "from": "divide", "to": "move", "label": "" },
+            { "from": "divide", "to": "avisa", "label": "" },
+            { "from": "move", "to": "analise", "label": "" },
+            { "from": "avisa", "to": "analise", "label": "" }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "question": "O que muda para uma mensagem que esgota o limite de tentativas?",
+          "axis": "change",
+          "options": [
+            {
+              "text": "Ela continua na fila principal indefinidamente",
+              "correct": false,
+              "explanation": "Incorreto: isso era o comportamento anterior."
+            },
+            {
+              "text": "Ela é movida para a fila de falhas e marcada para análise manual",
+              "correct": true,
+              "explanation": "Correto: o limite agora encerra o ciclo de reenvio."
+            },
+            {
+              "text": "Ela é apagada sem registro",
+              "correct": false,
+              "explanation": "Incorreto: a mensagem é preservada na fila de falhas."
+            },
+            {
+              "text": "Ela é reenviada imediatamente sem intervalo",
+              "correct": false,
+              "explanation": "Incorreto: o intervalo continua valendo até o limite."
+            }
+          ]
+        }
+      ],
+      "final_quiz": [
+        {
+          "question": "Uma mensagem falha pela quarta vez e o limite é de quatro tentativas. Onde ela está depois da falha?",
+          "axis": "implementation",
+          "options": [
+            {
+              "text": "Na fila de falhas, com a contagem de tentativas preservada",
+              "correct": true,
+              "explanation": "Correto: ao atingir o limite, o serviço de reenvio move a mensagem e mantém o registro."
+            },
+            {
+              "text": "Na fila principal, aguardando um intervalo de 16 minutos",
+              "correct": false,
+              "explanation": "Incorreto: o limite encerra o ciclo de reenvio."
+            },
+            {
+              "text": "Apagada, porque o destino já recusou quatro vezes",
+              "correct": false,
+              "explanation": "Incorreto: a mensagem fica disponível para análise manual."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "services/resend.py",
+      "url": "https://git.example.com/org/repo/blob/0a1b2c3/services/resend.py"
+    },
+    {
+      "label": "migrations/add_attempts.py",
+      "url": "https://git.example.com/org/repo/blob/0a1b2c3/migrations/add_attempts.py"
+    }
+  ],
+  "closing": {
+    "kind": "local_checklist",
+    "items": [
+      "Rodar a suíte de testes do serviço de reenvio.",
+      "Simular uma falha do destino e conferir os intervalos de 2, 4 e 8 minutos.",
+      "Confirmar que a mensagem esgotada aparece na fila de falhas."
+    ]
+  },
+  "provenance": {
+    "independent": true,
+    "sources_read": [
+      "services/resend.py",
+      "migrations/add_attempts.py"
+    ],
+    "sources_missing": []
+  }
+}

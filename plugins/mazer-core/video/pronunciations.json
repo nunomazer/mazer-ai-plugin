@@ -1,0 +1,37 @@
+{
+  "pt-BR": {
+    "cache": "quéchi",
+    "deploy": "diplói",
+    "fallback": "fóubéqui",
+    "commit": "comíti",
+    "merge": "mérdji",
+    "branch": "brêntchi",
+    "pull request": "pul riquésti",
+    "token": "tôquen",
+    "login": "lóguin",
+    "logout": "logáuti",
+    "backend": "béquendi",
+    "frontend": "frôntendi",
+    "framework": "frêimuôrqui",
+    "endpoint": "endipóinti",
+    "webhook": "wébirrúqui"
+  },
+  "en": {},
+  "es": {
+    "cache": "caché",
+    "deploy": "diplói",
+    "fallback": "fólbak",
+    "commit": "cómit",
+    "merge": "merch",
+    "branch": "bránch",
+    "pull request": "pul ricuést",
+    "token": "tóken",
+    "login": "lóguin",
+    "logout": "logáut",
+    "backend": "bákend",
+    "frontend": "fróntend",
+    "framework": "fréimuork",
+    "endpoint": "éndpoint",
+    "webhook": "uébjuk"
+  }
+}
