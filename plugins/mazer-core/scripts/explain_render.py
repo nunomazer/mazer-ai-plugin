@@ -37,11 +37,12 @@ LEVELS = ("low", "medium", "high", "not_estimated")
 CHAPTER_KINDS = ("concept", "content")
 LANGS = ("pt-BR", "en", "es")
 DEFAULT_LANG = "pt-BR"
-AUDIENCES = ("technical", "mixed", "non_technical", "other")
+AUDIENCES = ("technical", "mixed", "non_technical", "other", "expert")
 DEFAULT_AUDIENCE = "technical"
 VERIFICATION_STATES = ("concluded", "not_concluded", "in_session")
 AXES = ("purpose", "implementation", "change")
 AXES_BY_AUDIENCE = {"non_technical": ("purpose", "effect")}
+REQUIRED_AXES_BY_AUDIENCE = {"expert": ("implementation", "change")}
 REFERENCE_URL_RE = re.compile(r"https?://\S+")
 CHAPTER_ID_RE = re.compile(r"^[a-z0-9-]+$")
 STRUCTURAL_KEYS = ("type", "objective", "narrative", "level", "kind", "axis", "id", "tone", "chapter")
@@ -126,8 +127,13 @@ def expected_closing(target_type: str, objective: str, audience: str) -> Optiona
 
 
 def axes_for(audience: str) -> Tuple[str, ...]:
-    """Eixos das perguntas que o público exige."""
+    """Eixos que as perguntas do público aceitam."""
     return AXES_BY_AUDIENCE.get(audience, AXES)
+
+
+def required_axes_for(audience: str) -> Tuple[str, ...]:
+    """Eixos que um bloco de 3 ou mais perguntas do público precisa cobrir."""
+    return REQUIRED_AXES_BY_AUDIENCE.get(audience, axes_for(audience))
 
 
 def _require_text(obj: Dict[str, Any], key: str, path: str, errors: List[str], allow_empty: bool = False) -> None:
@@ -1329,7 +1335,7 @@ def _validate_spec(spec: Dict[str, Any]) -> List[str]:
     for label, block in (("quiz", questions), ("final_quiz", final_questions)):
         if len(block) >= 3:
             found = {q.get("axis") for _, q in block if isinstance(q.get("axis"), str)}
-            required_axes = axes_for(active_audience())
+            required_axes = required_axes_for(active_audience())
             missing = [a for a in required_axes if a not in found]
             if missing:
                 errors.append(

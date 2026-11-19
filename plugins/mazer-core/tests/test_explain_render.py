@@ -6505,6 +6505,37 @@ class TestAudienceStructure(unittest.TestCase):
             self.assertEqual(self.errors(spec), [])
             self.assertEqual(explain_render.axes_for(audience), explain_render.AXES)
 
+    def expert_quiz(self, axes):
+        spec = load_sample()
+        spec["audience"] = "expert"
+        template = spec["chapters"][1]["final_quiz"][0]
+        spec["chapters"][1]["final_quiz"] = []
+        for position, axis in enumerate(axes):
+            question = json.loads(json.dumps(template))
+            question["question"] = f"Pergunta final {position} sobre o reenvio?"
+            question["axis"] = axis
+            spec["chapters"][1]["final_quiz"].append(question)
+        return spec
+
+    def test_expert_keeps_the_technical_structure(self):
+        spec = load_sample()
+        spec["audience"] = "expert"
+        self.assertEqual(self.errors(spec), [])
+        self.assertIn("expert", explain_render.AUDIENCES)
+        self.assertEqual(explain_render.axes_for("expert"), explain_render.AXES)
+        for pair, kind in explain_render.CLOSING_BY_TARGET.items():
+            self.assertEqual(explain_render.expected_closing(pair[0], pair[1], "expert"), kind)
+
+    def test_expert_requires_implementation_and_change_and_not_purpose(self):
+        self.assertEqual(explain_render.required_axes_for("expert"), ("implementation", "change"))
+        self.assertEqual(explain_render.required_axes_for("technical"), explain_render.AXES)
+        self.assertEqual(explain_render.required_axes_for("non_technical"), ("purpose", "effect"))
+        self.assertNoError(self.expert_quiz(["implementation", "change", "implementation"]), "chapters")
+        self.assertHasError(self.expert_quiz(["implementation", "implementation", "purpose"]), "chapters", "change")
+        technical = self.expert_quiz(["implementation", "change", "implementation"])
+        technical["audience"] = "technical"
+        self.assertHasError(technical, "chapters", "purpose")
+
     def test_audience_change_reports_the_expected_kind_and_axes(self):
         spec = load_sample()
         spec["audience"] = "non_technical"

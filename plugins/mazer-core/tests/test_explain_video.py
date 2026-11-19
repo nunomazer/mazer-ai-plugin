@@ -906,7 +906,9 @@ def wav_seconds(path):
 
 class TestVoice(unittest.TestCase):
     def test_speech_speed_is_clamped(self):
-        self.assertEqual(explain_video.SPEECH_WPM, {"technical": 180, "mixed": 170, "other": 170, "non_technical": 158})
+        self.assertEqual(explain_video.SPEECH_WPM, {"technical": 180, "mixed": 170, "other": 170, "non_technical": 158, "expert": 180})
+        self.assertEqual(explain_video.PAUSE_FACTOR, {"technical": 1.0, "mixed": 1.2, "other": 1.2, "non_technical": 1.4, "expert": 0.8})
+        self.assertEqual(set(explain_video.SPEECH_WPM), set(explain_video.PAUSE_FACTOR))
         self.assertEqual(explain_video.KOKORO_LANG, {"pt-BR": "pt-br", "en": "en-us", "es": "es"})
         self.assertEqual(explain_video.speech_speed("technical", 200.0), 0.9)
         self.assertEqual(explain_video.speech_speed("technical", 170.0), 1.0)

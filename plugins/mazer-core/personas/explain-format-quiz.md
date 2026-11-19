@@ -21,7 +21,7 @@ If `view.formats` does not include `text`, the chapters are still required, beca
 
 ### Quantity
 
-The table applies to the final questions, in `chapters[].final_quiz`. The initial questions use the quantity from the prompt, with a default of 3. The quantity the user chose for each block, when it comes in the prompt, prevails, and `none` leaves the block empty. The document needs at least one question in one of the two blocks.
+The table applies to the final questions, in `chapters[].final_quiz`. The initial questions use the quantity from the prompt, with a default of 3, or of none in the `expert` audience. The quantity the user chose for each block, when it comes in the prompt, prevails, and `none` leaves the block empty. The document needs at least one question in one of the two blocks.
 
 | Document complexity | Questions |
 |---|---|
@@ -29,7 +29,7 @@ The table applies to the final questions, in `chapters[].final_quiz`. The initia
 | Medium | 5 |
 | High | Up to 8 |
 
-The document's complexity is the highest level among the indicators. With a low `Size` (in a ticket, few requirements), the maximum is 5, even at high complexity.
+The document's complexity is the highest level among the indicators. With a low `Size` (in a ticket, few requirements), the maximum is 5, even at high complexity. In the `expert` audience, the table does not apply: the default is 3 at any complexity, and the maximum is 5.
 
 ### Position
 
@@ -41,7 +41,7 @@ The document's complexity is the highest level among the indicators. With a low 
 
 ### Coverage
 
-Each block covers the audience's axes: `purpose`, `implementation` and `change` for `technical`, `mixed` and `other`; `purpose` and `effect` for `non_technical`, which accepts neither `implementation` nor `change`. With 3 or more questions in the block, the renderer rejects a document in which one of them is missing. With fewer than 3, by the user's choice, start with `purpose`.
+Each block covers the audience's axes: `purpose`, `implementation` and `change` for `technical`, `mixed` and `other`; `purpose` and `effect` for `non_technical`, which accepts neither `implementation` nor `change`; `implementation` and `change` for `expert`, which also accepts `purpose`. With 3 or more questions in the block, the renderer rejects a document in which one of them is missing. With fewer than 3, by the user's choice, start with `purpose`, or with `implementation` in `expert`.
 
 | `axis` | The question is about | Example |
 |---|---|---|
@@ -68,7 +68,9 @@ By type of question:
 
 ### What the question asks
 
-This applies to both blocks. The question asks about the system's behavior, a decision or how to change it, never the content of a test, a file name or another detail that only memory of the reading resolves. A test can supply the input and support the answer; in that case the statement asks what the system does and the test is cited in `explanation`, without `inference`.
+This applies to both blocks. The question asks about the system's behavior, a decision or how to change it, never the content of a test, a file name or another detail that only memory of the reading resolves.
+
+In the `expert` audience, the question asks what the system does at a branch, an edge case or a decision of the flow, or what to change to alter that behavior. A `purpose` question enters only for a reason that the request does not state, because the reader knows the request. A test can supply the input and support the answer; in that case the statement asks what the system does and the test is cited in `explanation`, without `inference`.
 
 ### Options
 

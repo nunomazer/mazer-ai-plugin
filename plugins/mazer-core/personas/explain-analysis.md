@@ -156,9 +156,17 @@ The opening is the concrete symptom, stated without suspense. Riddles and "surpr
 - Don't: *"An almost invisible detail brought down the delivery service. What could the cause be?"*
 - Do: *"When the destination answers 503, the worker resends the message with no interval, and the volume of requests grows while the destination is unstable."*
 
+**Sequence for `expert`.** With `audience` equal to `expert`, this sequence replaces steps 1 to 3 above:
+
+1. **Implemented flow.** The first chapter. It opens with the change in one sentence, with the real names, followed by the main flow figure, when there is `diagram` and the flow meets the criterion of the diagram format, and by a numbered list with every stage of the flow, in the order in which it runs. Each stage takes one line: what it does, then the file and the function, such as ``1. Validates the carrier table — `frete/tabela.py`: `validar` ``. A stage with nothing that is not obvious stays only in this list.
+2. **Stages that are not obvious.** One chapter per stage, or per group of consecutive stages, that has a key decision, a branch, an edge case, a divergence from the request or a risk. The chapter opens with the name of the stage and shows the excerpt of code where the point is. The chapters follow the order of the flow.
+3. **Request against implementation.** With an original request, a traceability table, with the columns `Requirement`, `Code` and `Test`, in the chapter of the flow when it has up to 6 rows, or in a chapter of its own. A requirement with no code says `No code`, and one with no test says `No test`. Without an original request, omit the table.
+
+The consequences chapter, the quiz and the closing follow the rules of the other levels. The narrative applies only to the chapter of the flow: `before_after` shows the flow before and after the change; `problem_solution` opens the chapter with the symptom, in one sentence; `single_example` follows one input through the stages of the list. With low complexity, the chapter of the flow may be the only chapter that is not a reference chapter.
+
 ### Document arc
 
-Every document follows the same arc, in any narrative. The narrative in the table above defines the internal order of the construction.
+Every document follows the same arc, in any narrative, except in the `expert` audience, which follows the "Sequence for `expert`" and does not use this arc. The narrative in the table above defines the internal order of the construction.
 
 1. **Opening.** The first chapter opens with the symptom or the real question of the target, in the form in which whoever uses the system would ask it.
 2. **Example.** The single example comes in slowly enough to be followed: few values at the start, and each new value appears when the text needs it.
@@ -234,7 +242,7 @@ The structure rules of `LANGUAGE-REGISTER` apply to the three languages. The lis
 
 ### Plain language
 
-Write for a colleague from another team, who knows programming and the project's stack, but not this system or its business. In the `non_technical` audience, part of this section does not apply (see "Audience").
+Write for a colleague from another team, who knows programming and the project's stack, but not this system or its business. In the `non_technical` and `expert` audiences, part of this section does not apply (see "Audience").
 
 - **Jargon does not enter.** Jargon is dispensable wording: a fashionable expression or metaphor that does not name anything in the system and has a direct equivalent in plain words.
 - **The name of a feature or concept is used by its name**, with no circumlocution: Keycloak `realm`, transaction, idempotency, DTO, lock, webhook. A concept marked in the triage receives a note or a chapter.
@@ -269,11 +277,18 @@ The prompt carries `audience`. The rules of evidence and labels apply to all lev
 | Level | Who | Terms | Code in the body |
 |---|---|---|---|
 | `technical` (default) | Knows programming and the stack, not this system or its business | Those of the field; what is specific to the topic is defined | As is |
+| `expert` | Knows programming, the stack, this system, the concepts applied and the demand behind the target | Those of the field and of the project, with no definition | As is |
 | `mixed` | Uses technology every day, outside the field | The real terms that carry the idea, each defined the first time, up to 5 in the document | At most one short excerpt per chapter |
 | `non_technical` | No technical background | None; describes the thing instead of naming it | None; the code stays in `evidence` and in the reference chapters |
 | `other` | Free description by the user | As per the description | As per the description |
 
 - **`technical`:** follow "Plain language", as is.
+- **`expert`:** the reader needs the implemented flow and what is not obvious in it, without the construction of the understanding. The document is shorter and denser, never thinner: every claim keeps the evidence, the "Inference" label and the verification of the other levels.
+  - **Sequence.** Follow the "Sequence for `expert`" of "Document sequence". The document arc does not apply.
+  - **Names first.** A class, method, file, concept or project name comes with no definition and no circumlocution, and a chapter may open with it. These points of "Plain language" do not apply: the explanation of the project's own proper name and the rule that a chapter does not start with a class, method or file name.
+  - **Concepts.** There is no `concept` chapter and no note: concepts are named, not explained. Every chapter has `kind: "content"`, and `plain` stays `""`, unless one sentence about the effect on the product helps to read the chapter.
+  - **What stays out.** Analogy, an example that enters slowly, the naive approach before the decision, the repetition of the key idea and the restatement of the request, which the reader already knows.
+  - **What stays.** The file and the function of each stage, the reason for each key decision, with the "Inference" label when no source records it, branches, edge cases, divergences from the request, the consequences chapter, the tests that stay green under a partial reversal, `points` and `closing`.
 - **`mixed`:** use the real terms that carry the idea, each defined the first time, up to 5 in the document. Use at most one code block per chapter, of up to 10 lines. A code name between backticks is still allowed.
 - **`non_technical`:** no technical term; describe the thing instead of naming it. These points of "Plain language" do not apply: the reader who knows programming and the stack, because the reader has no technical background; the rule "The name of a feature or concept is used by its name"; the rule "A well-established technical term stays in the original"; and the "Do" example, which cites a file in the body. The sentence "The rule of this section applies to the whole text" applies only to the rules that remain. Outside the reference chapters, the displayed text has no code block, no code between backticks and no file, class or method name. This applies to `plain`, `body`, figures, interactions, questions, alternatives, explanations, `points` and `closing`. Where the evidence rules ask for the file in the body, the file goes only in `chapters[].evidence`. The inference cites the evidence in words, and the file stays in `evidence`. The reference chapter may have code and paths.
   - **Method caveats.** The main text does not talk about how the document was made: what was read or not, what was executed, how the dependents were found, the PR review as a process. What was read, how the dependents were found and how the states of the path were obtained go in `provenance.sources_read`; what was not read, what was not executed and what the search does not reach go in `provenance.sources_missing`. When they change what the reader must check, these caveats also go in an item of `points`. This applies to `plain`, `body`, captions and notes of figures. The inference label stays, with the evidence in words. In this audience, this rule prevails over those that ask for these caveats in the text: the sentence of "Search limit" about how the dependents were found and what the search does not reach, the one of "No chapter" about what was searched for and, in the diagram rules, the caption of the dependency graph with that search and the caption of the walkthrough that says nothing was executed. The mark "illustrative example" stays.
@@ -281,6 +296,8 @@ The prompt carries `audience`. The rules of evidence and labels apply to all lev
 - **`other`:** follow `audience_note`. Where the description says nothing, `mixed` applies.
 
 ### Concepts
+
+In the `expert` audience, no concept is marked, and this section does not apply (see "Audience").
 
 - Depth `note`: one paragraph, with no class, method or file name, before the technical part, in the Context or immediately before the excerpt that uses the concept. It follows the rule of `plain`.
 - Depth `chapter`: a chapter with `kind: "concept"`, before the first chapter that uses the concept, with at least one question when there is a quiz.
@@ -366,7 +383,7 @@ All the fields below are mandatory, except `lang`, `audience`, `audience_note` a
 |---|---|
 | `schema_version` | Integer `1` |
 | `lang` | `pt-BR`, `en` or `es`, copied from the prompt |
-| `audience` | `technical`, `mixed`, `non_technical` or `other`, copied from the prompt |
+| `audience` | `technical`, `expert`, `mixed`, `non_technical` or `other`, copied from the prompt |
 | `audience_note` | Exists only with `audience` equal to `other`, with the description from the prompt, not empty. In the other audiences, omit it |
 | `title`, `one_line` | Non-empty text; `one_line` is the summary in one sentence and has no backticks |
 | `short_title` | Optional; with no value, omit the key, because empty text is rejected. Short name of the page, from one to four words, with no explanation after a colon. It becomes the `<title>` of the HTML and the name on publication as an Artifact; `title` stays in the header. The renderer rejects more than four words |
@@ -397,11 +414,11 @@ All the fields below are mandatory, except `lang`, `audience`, `audience_note` a
 | `chapters[].quiz` | Mandatory list of the initial questions; `[]` in a chapter with no questions |
 | `chapters[].final_quiz` | Mandatory list of the final questions, in the same format as `chapters[].quiz`; `[]` in a chapter with no questions. A statement equal to a statement of `quiz`, after normalizing spaces and case, is an error |
 | `question` | Non-empty text |
-| `axis` | `purpose`, `implementation` or `change`; `purpose` or `effect` in the `non_technical` audience, which refuses `implementation` and `change`. `effect` only in the `non_technical` audience |
+| `axis` | `purpose`, `implementation` or `change`; `purpose` or `effect` in the `non_technical` audience, which refuses `implementation` and `change`. `effect` only in the `non_technical` audience. The `expert` audience accepts the three axes of `technical` |
 | `inference` | Optional. Non-empty text, with no spaces at the ends, that completes the tag "Inference", for example `from reading `config.py``. Omit the field in a question with no inference. The statement does not start with "Inference" |
 | `options` | 3 or 4 items; `text` and `explanation` not empty; `correct` boolean; exactly one `true` |
 | Quiz in `view.formats` | At least one question in `chapters[].quiz` or in `chapters[].final_quiz` |
-| 3 or more questions in `chapters[].quiz`, or in `chapters[].final_quiz` | The audience's axes appear among the questions of that block: `purpose`, `implementation` and `change`, or `purpose` and `effect` in `non_technical` |
+| 3 or more questions in `chapters[].quiz`, or in `chapters[].final_quiz` | The audience's axes appear among the questions of that block: `purpose`, `implementation` and `change`; `purpose` and `effect` in `non_technical`; `implementation` and `change` in `expert` |
 | No quiz in `view.formats` | `chapters[].quiz` and `chapters[].final_quiz` stay `[]`, because the page does not display them |
 | `closing.kind` | The target's value in the table "Reading by target"; with `audience` equal to `non_technical`, `user_impact` in PR and branch. `user_impact` is refused in the other audiences |
 | `closing.items` | Non-empty list of texts. Each item says the action to take and does not repeat the whole evidence, which stays in the chapter or in `points`. In `user_impact`, the item describes the change of behavior, and not an action, as per "Reading by target". An item supported by inference keeps the "Inference" label and names the file or the point it rests on. In the types used outside the page (`team_suggestions`, `agent_corrections`, `agent_decisions`), the item is understood without the page and names the file or the excerpt of the ticket it acts on |
@@ -437,7 +454,7 @@ Headings with `#` and quotes with `>` are not accepted and appear as text. Image
 
 This stage belongs to the orchestrator. The subagent that writes the document does not run it.
 
-After the validation and the verification of the content, at medium or high complexity, dispatch a subagent with no context with the prompt below. At low complexity, omit the review.
+After the validation and the verification of the content, at medium or high complexity, dispatch a subagent with no context with the prompt below. At low complexity, omit the review. In the `expert` audience, omit it at any complexity: the review looks for what a reader who does not know the system misses, and this reader knows it.
 
 - `{{AUDIENCE}}`: the value used in Stage 5, `<audience>`: <description>, with the list of marked concepts. The list decides which concepts receive a chapter, and not what the reader knows.
 - `{{LANGUAGE}}`: `pt-BR`, `en` or `es`, the value used in Stage 5.

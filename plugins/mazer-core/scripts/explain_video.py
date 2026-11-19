@@ -43,7 +43,7 @@ FPS = 30
 GAP_S = 0.5
 PAUSE_S = 1.0
 HOLD_S = 1.0
-PAUSE_FACTOR = {"technical": 1.0, "mixed": 1.2, "other": 1.2, "non_technical": 1.4}
+PAUSE_FACTOR = {"technical": 1.0, "mixed": 1.2, "other": 1.2, "non_technical": 1.4, "expert": 0.8}
 SUBTITLE_LINE_LENGTH = 42
 SUBTITLE_LINES_PER_CUE = 2
 
@@ -1252,7 +1252,7 @@ def ensure_profile(
     return profile, True
 
 
-SPEECH_WPM = {"technical": 180, "mixed": 170, "other": 170, "non_technical": 158}
+SPEECH_WPM = {"technical": 180, "mixed": 170, "other": 170, "non_technical": 158, "expert": 180}
 KOKORO_LANG = {"pt-BR": "pt-br", "en": "en-us", "es": "es"}
 SPEED_MIN = 0.9
 SPEED_MAX = 1.0

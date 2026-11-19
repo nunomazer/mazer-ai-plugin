@@ -994,7 +994,7 @@ class TestScriptConstants(unittest.TestCase):
         self.assertEqual(set(explain_scenes.ACTIONS_BY_KIND["points"]), {"show", "add", "highlight"})
         self.assertEqual(explain_scenes.SCENE_TONES, ("normal", "ok", "warn", "fail", "changed"))
         self.assertEqual(explain_scenes.SCRIPT_MODES, ("with_page", "video_only"))
-        self.assertEqual(explain_scenes.WORDS_PER_MINUTE, {"technical": 140, "mixed": 125, "other": 125, "non_technical": 110})
+        self.assertEqual(explain_scenes.WORDS_PER_MINUTE, {"technical": 140, "mixed": 125, "other": 125, "non_technical": 110, "expert": 150})
         self.assertEqual(set(explain_scenes.WORDS_PER_MINUTE), set(explain_render.AUDIENCES))
         self.assertEqual(explain_scenes.BUDGET_TOLERANCE, 0.2)
         self.assertEqual((explain_scenes.MIN_MINUTES, explain_scenes.MAX_MINUTES, explain_scenes.DEFAULT_MINUTES), (1, 6, 3))

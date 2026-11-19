@@ -43,7 +43,7 @@ ACTIONS_BY_KIND: Dict[str, Tuple[str, ...]] = {
 }
 SCENE_TONES = ("normal", "ok", "warn", "fail", "changed")
 SCRIPT_MODES = ("with_page", "video_only")
-WORDS_PER_MINUTE = {"technical": 140, "mixed": 125, "other": 125, "non_technical": 110}
+WORDS_PER_MINUTE = {"technical": 140, "mixed": 125, "other": 125, "non_technical": 110, "expert": 150}
 BUDGET_TOLERANCE = 0.2
 MIN_MINUTES = 1
 MAX_MINUTES = 6

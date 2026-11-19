@@ -66,6 +66,19 @@ These rules apply to `chapters[].title`, `chapters[].plain` and `chapters[].body
 
 **Without new code, handle requirements and decisions.** In a ticket, spec or plan, apply the same rule to each requirement or decision: first the text that sets the scene, then the quoted excerpt. Do not write code that the source does not contain.
 
+### `expert` audience
+
+With `audience` equal to `expert`, the reader knows the system, the concepts and the request. The rules that build understanding give way to the flow, and the rules of evidence stay.
+
+- **Chapter opening**, **Show before naming** and **Introduce the actor before it acts** do not apply. The chapter opens with the name of the stage, and an actor is introduced only when the target creates it.
+- **Motivation for the key decision:** the decision and its reason, in one or two sentences, with the inference mark when no source records the reason. The naive approach enters only when a reviewer who knows the request would propose it.
+- **Obvious objection:** answer only the objection that a reviewer who knows the request would raise.
+- **Repeating the key idea** does not apply.
+- **Code in teaching order:** the order is that of the execution of the flow.
+- **Text before each file:** one sentence, saying what to observe in the excerpt.
+
+The other rules of this section stay: one chapter per idea, a table for two-dimensional data, short sentences and evidence in every claim.
+
 ### Document length
 
 **Length proportional to the change.** A small change, with low complexity (all indicators at `low`), gets a document that, without the `concept` chapters the user marked, reads in less time than the diff itself. This rule prevails over the table below. If the prompt brings the estimated duration, respect it, counting 200 words per minute.
@@ -81,3 +94,11 @@ The reference follows the `Size` indicator (named `Tamanho` in pt-BR and `Tamañ
 | High | The necessary chapters, one per idea |
 
 With a low `Size` and another indicator at medium or high, the ceiling is that of the Medium row, and the limit of reading below the diff's time does not apply.
+
+**`expert` audience.** The document reads in less time than the diff at any complexity, because the reader does not need the context built. This table replaces the one above, and the chapter of the flow counts as a chapter:
+
+| `Size` | Reference |
+|---|---|
+| Low | 1 to 2 chapters |
+| Medium | 2 to 4 chapters |
+| High | One per stage that is not obvious, up to 6 |

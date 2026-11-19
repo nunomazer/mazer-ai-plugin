@@ -83,7 +83,7 @@ The validator refuses a field outside this contract at any level: in the script,
 
 ### Arc
 
-The video follows the arc of the document, in any narrative:
+The video follows the arc of the document, in any narrative, except in the `expert` audience, which follows the flow (see "Audience"):
 
 1. **Concrete problem.** The first scene is `question`. Its sentences start from the real symptom or question, from `analysis.problem` or the opening chapter, and the last ends in `?`, with the question that the video answers. The hook is the real symptom or question, with no suspense or promise of revelation.
 2. **Example.** The example is a single one, that of `analysis.example`, from start to finish. It enters slowly: few values at the start, and each new value appears when the sentence needs it.
@@ -181,7 +181,7 @@ This rule applies to the `text` of the sentences, which the voice reads aloud.
 
 ### Budget
 
-The budget is the number of words of the narration: `target_minutes` times the audience rate, in words per minute of video, which already discounts pauses and transitions. The rates are `technical` 140, `mixed` 125, `other` 125 and `non_technical` 110. In 3 minutes with the `technical` audience, the limit is 420 words.
+The budget is the number of words of the narration: `target_minutes` times the audience rate, in words per minute of video, which already discounts pauses and transitions. The rates are `technical` 140, `expert` 150, `mixed` 125, `other` 125 and `non_technical` 110. In 3 minutes with the `technical` audience, the limit is 420 words.
 
 - A script more than 20% above the budget goes back once for cutting. After the voice, a measured duration above `target_minutes` plus 20% also sends the script back once for cutting. Above 6 measured minutes, the video is not rendered.
 - To fit, cut a whole idea: a scene, a step of the construction that does not serve the central idea or a detour. Do not shorten each sentence.
@@ -200,6 +200,7 @@ The budget is the number of words of the narration: `target_minutes` times the a
 Read `audience` and, with `other`, `audience_note` from the JSON.
 
 - **`technical`:** the terms of the field, as in the document.
+- **`expert`:** the video follows the flow, without the construction of the understanding. The `question` scene asks what the flow does from its entry to its result. Each following scene is one stage of the flow, in the order of execution: `boxes` with `send` for the request between parts, `split` for a branch, `steps` for state and `code` for the excerpt that shows a decision. Names, code and project terms come with no definition. Items 2 and 5 of "Arc" do not apply, and the outcome states the result of the flow.
 - **`mixed` and `other`:** at most one `code` scene. Each real term that carries the idea is defined the first time it appears, in the narration, before it enters a label. With `other`, follow `audience_note`; where it says nothing, `mixed` applies.
 - **`non_technical`:**
   - no `code` scene or technical term, in the narration and on the screen: describe the thing instead of naming it, with no file, table, column, class or method name. The `steps` scene is allowed only when the figure uses common words in the table and column names;

@@ -1,6 +1,6 @@
 {
   "name": "mazer-core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Engineering personas, code review, didactic explanations of changes and git discipline for Claude Code.",
   "author": {
     "name": "Ademir Mazer Junior"
