@@ -42,6 +42,8 @@ PT_EXAMPLES = (
     '"Ponto de atenção: o filtro de data ignora o fuso do usuário."',
     '"As duas migrations mais perigosas abortam em vez de corromper. Não é sorte, é desenho — e vale saber antes, para um deploy interrompido não virar susto."',
     '"As duas migrations mais perigosas abortam em vez de corromper. Um deploy interrompido nelas não deixa dados inconsistentes."',
+    '"Na ADR-13 você decidiu assim, como descrito no §12."',
+    '"Na ADR-13, que passou o processamento de pedidos para jobs em fila, você decidiu manter o retry no worker, como descreve o §12 do plano (tratamento de falhas)."',
 )
 PT_LIST_ANCHORS = (
     '"no que tange a"',
@@ -116,7 +118,7 @@ class TestSharedBlocksLanguage(unittest.TestCase):
         self.assertIn(PT_SECTION_HEADING, text)
         rules = text[: text.index(PT_SECTION_HEADING)]
         starts = []
-        for number in range(1, 9):
+        for number in range(1, 10):
             match = re.search(rf"(?m)^{number}\. \*\*", rules)
             self.assertIsNotNone(match, f"rule {number}")
             starts.append(match.start())
@@ -137,9 +139,27 @@ class TestSharedBlocksLanguage(unittest.TestCase):
             with self.subTest(anchor=anchor):
                 self.assertIn(anchor, section)
 
+    def test_conduct_hands_over_manual_steps_one_at_a_time(self):
+        heading = r"(?m)^10\. \*\*Hand over manual steps one at a time\.\*\*"
+        conduct = (PERSONAS_DIR / "_base-conduct.md").read_text(encoding="utf-8")
+        self.assertRegex(conduct, heading)
+        for phrase in (
+            '"Step N of M"',
+            "Wait for the user's result before sending the next step.",
+            "the user asks for the full list",
+            "the deliverable is a document",
+            "you carry out the steps yourself",
+            "**Don't:**",
+            "**Do:**",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, conduct)
+        engineer = (PLUGIN_DIR / "commands" / "mazer-engineer.md").read_text(encoding="utf-8")
+        self.assertRegex(engineer, heading)
+
     def test_register_has_the_calque_item_in_the_pt_br_section(self):
         section = pt_section(REGISTER.read_text(encoding="utf-8"))
-        self.assertIn("- **Calques from English.** Not one of the eight rules", section)
+        self.assertIn("- **Calques from English.** Not one of the nine rules", section)
         for phrase in (
             '"Resposta curta:" (*Short answer:*)',
             '"falhar aberto" (*fail open*)',
@@ -319,7 +339,7 @@ class TestLanguageReviewCommand(RenamedCommandAssertions, unittest.TestCase):
         titles = dict(re.findall(r"(?m)^(\d)\. \*\*(.+?)\.?\*\*", rules))
         agent = LANGUAGE_REVIEWER_AGENT.read_text(encoding="utf-8")
         rows = dict(re.findall(r"(?m)^\| (\d) — ([^|]+?) \| \| \|$", agent))
-        self.assertEqual(sorted(rows), [str(number) for number in range(1, 9)])
+        self.assertEqual(sorted(rows), [str(number) for number in range(1, 10)])
         for number, short_name in rows.items():
             with self.subTest(rule=number):
                 self.assertTrue(titles[number].lower().startswith(short_name), (titles[number], short_name))
@@ -330,6 +350,32 @@ class TestLanguageReviewCommand(RenamedCommandAssertions, unittest.TestCase):
         own_text = REGISTER_BLOCK_RE.sub("", agent)
         self.assertIn("only when the audited document is in pt-BR", own_text)
 
+    def test_reviewer_marks_rule_9_without_source_as_borderline(self):
+        own_text = REGISTER_BLOCK_RE.sub("", LANGUAGE_REVIEWER_AGENT.read_text(encoding="utf-8"))
+        self.assertIn("nine rules", own_text)
+        self.assertNotIn("eight rules", own_text)
+        self.assertIn("`[what ADR-13 decided]`", own_text)
+        self.assertRegex(own_text, r"(?s)rule 9.{0,400}Grep and Glob.{0,600}`BORDERLINE`")
+
+    def test_apply_step_holds_back_rule_9_placeholders(self):
+        apply_step = markdown_section(LANGUAGE_REVIEW_COMMAND.read_text(encoding="utf-8"), "## 5. Apply")
+        self.assertRegex(apply_step, r"(?s)bracketed placeholder.{0,200}is never applied as is, whatever option the user chose")
+        self.assertIn('"description missing"', apply_step)
+
+    def test_reviewer_marks_a_description_from_another_file_as_borderline(self):
+        own_text = REGISTER_BLOCK_RE.sub("", LANGUAGE_REVIEWER_AGENT.read_text(encoding="utf-8"))
+        self.assertRegex(own_text, r"(?s)\*\*Found in another file:\*\*.{0,200}`BORDERLINE`.{0,100}source path")
+        self.assertIn("A rule 9 finding whose description comes from another file or was not found is also `BORDERLINE`.", own_text)
+
+    def test_answer_keys_do_not_name_the_rule_9_references(self):
+        for fixture, key in (("register-smoke.md", "register-smoke.expected.md"), ("register-smoke.en.md", "register-smoke.en.expected.md")):
+            fixture_text = (FIXTURES_DIR / fixture).read_text(encoding="utf-8")
+            key_text = (FIXTURES_DIR / key).read_text(encoding="utf-8")
+            for identifier in ("ADR-7", "§4.2", "ADR-9"):
+                with self.subTest(key=key, identifier=identifier):
+                    self.assertIn(identifier, fixture_text)
+                    self.assertNotIn(identifier, key_text)
+
     def test_english_smoke_fixture_covers_every_rule(self):
         fixture = FIXTURES_DIR / "register-smoke.en.md"
         answer_key = FIXTURES_DIR / "register-smoke.en.expected.md"
@@ -338,7 +384,7 @@ class TestLanguageReviewCommand(RenamedCommandAssertions, unittest.TestCase):
         headings = set(re.findall(r"(?m)^## (.+?)[ \t]*$", fixture.read_text(encoding="utf-8")))
         key_text = answer_key.read_text(encoding="utf-8")
         seeded = re.findall(r"(?m)^\| (\d) — [^|]+\| ([^|]+?) \|", markdown_section(key_text, "## Seeded violations"))
-        self.assertEqual(sorted({rule for rule, _ in seeded}), [str(number) for number in range(1, 9)])
+        self.assertEqual(sorted({rule for rule, _ in seeded}), [str(number) for number in range(1, 10)])
         for rule, section in seeded:
             with self.subTest(rule=rule, section=section):
                 self.assertIn(section, headings)
@@ -375,10 +421,10 @@ class TestAlreadyEnglishSurfaces(unittest.TestCase):
         command = (COMMANDS_DIR / "mazer-review-comments.md").read_text(encoding="utf-8")
         self.assertIn("plus the user's language for the prose of the report", command)
 
-    def test_version_is_1_1_0(self):
+    def test_version_is_1_2_0(self):
         for relative in (".claude-plugin/plugin.json", "plugin.json"):
             with self.subTest(path=relative):
-                self.assertIn('"version": "1.1.0"', (PLUGIN_DIR / relative).read_text(encoding="utf-8"))
+                self.assertIn('"version": "1.2.0"', (PLUGIN_DIR / relative).read_text(encoding="utf-8"))
 
 
 NEW_PLACEHOLDERS = frozenset(

@@ -42,8 +42,12 @@ The worker reprocesses the queue from the last committed offset, and that's wort
 
 Here's the part that matters most, and the one nobody will tell you about: the idempotency key is not shared between the API and the queue consumer, so the fix has to cover both entry points.
 
+## Decision record
+
+The consumer keeps the retry in the worker, as decided in ADR-7 and detailed in §4.2.
+
 ## Index state
 
-The new unique index `webhook_events_event_id_unique` guarantees that two rows never share the same `event_id`; the constraint always holds, including for events that the provider replays. The build breaks at the migration step, with the message `duplicate key value violates unique constraint "webhook_events_event_id_unique"`. The failure is critical: it blocks deploys of the billing service to production. The team rolled back the release with a manual deploy. The event cache expires after 60 seconds. That expiry explains the intermittent duplicates that support reported. The queue consumer writes the duplicate row, not the controller. The index does not exist in the staging environment. Search queries on the table do a sequential scan in that environment.
+The new unique index `webhook_events_event_id_unique` guarantees that two rows never share the same `event_id`; the constraint always holds, including for events that the provider replays. The build breaks at the migration step, with the message `duplicate key value violates unique constraint "webhook_events_event_id_unique"`. The failure is critical: it blocks deploys of the billing service to production. The team rolled back the release with a manual deploy. The event cache expires after 60 seconds. That expiry explains the intermittent duplicates that support reported. The queue consumer writes the duplicate row, not the controller. The index does not exist in the staging environment. Search queries on the table do a sequential scan in that environment. The migration file is `database/migrations/2026_11_02_add_event_id_unique.php`. ADR-9, which made `event_id` the idempotency key, still applies to the refund routine.
 
 Caveat: the date filter of the reconciliation report ignores the user's time zone. The most critical finding is still the duplicate charge, because it blocks the monthly reconciliation. Two open questions remain for the billing team: the refund routine and the retry window.

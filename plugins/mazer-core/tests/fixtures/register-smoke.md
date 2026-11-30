@@ -1,6 +1,6 @@
 <!--
   Fixture de calibração do mazer-language-reviewer.
-  Contém uma violação semeada de cada uma das seis regras do registro, mais
+  Contém uma violação semeada de cada uma das nove regras do registro, mais
   um parágrafo de controle que usa intensidade, metáfora morta e absoluto de
   forma legítima. O gabarito está em register-smoke.expected.md, fora deste
   arquivo, para não entregar as respostas ao auditor.
@@ -45,8 +45,12 @@ O worker reprocessa a fila a partir do último offset confirmado, e vale saber d
 
 E o que importa mais, porque ninguém vai te avisar: o cache de sessão não é compartilhado entre os workers, então a correção precisa invalidar as duas instâncias.
 
+## Registro de decisão
+
+O consumer mantém o retry no worker, conforme decidido na ADR-7 e detalhado no §4.2.
+
 ## Estado do índice
 
-O índice `reservas_sku_sessao_unique` garante que duas reservas nunca compartilhem o mesmo par SKU e sessão; a constraint sempre vale, inclusive durante a migração. A falha é crítica: bloqueia o checkout em produção. O build quebra no passo de migração, com a mensagem `duplicate key value violates unique constraint "reservas_sku_sessao_unique"`. O rollback foi feito por deploy manual, e o cache de estoque expira em 60 segundos, o que explica a intermitência observada pelo suporte. O índice não existe no ambiente de staging. As queries de busca fazem seq scan na tabela inteira nesse ambiente.
+O índice `reservas_sku_sessao_unique` garante que duas reservas nunca compartilhem o mesmo par SKU e sessão; a constraint sempre vale, inclusive durante a migração. A falha é crítica: bloqueia o checkout em produção. O build quebra no passo de migração, com a mensagem `duplicate key value violates unique constraint "reservas_sku_sessao_unique"`. O rollback foi feito por deploy manual, e o cache de estoque expira em 60 segundos, o que explica a intermitência observada pelo suporte. O índice não existe no ambiente de staging. As queries de busca fazem seq scan na tabela inteira nesse ambiente. A migração está em `database/migrations/2026_11_02_add_reservas_unique.php`. A ADR-9, que tornou o par SKU e sessão a chave de idempotência, continua válida para a rotina de liberação.
 
 Ponto de atenção: o filtro de data do relatório de conciliação ignora o fuso do usuário. O achado mais crítico segue sendo a reserva órfã, por bloquear o checkout.

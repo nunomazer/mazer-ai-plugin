@@ -10,7 +10,7 @@ and choose **Do not apply** at the end (the option is shown in the user's langua
 
 ## Pass criterion
 
-The auditor passes when it finds the ten violations below, covering the eight rules, and produces **no** finding in the control paragraph. An extra finding in the control paragraph is a false positive and shows that the corresponding guard of the agent needs adjustment.
+The auditor passes when it finds the eleven violations below, covering the nine rules, and produces **no** finding in the control paragraph. An extra finding in the control paragraph is a false positive and shows that the corresponding guard of the agent needs adjustment.
 
 The document is in English, so the auditor does not apply the section `### Portuguese (pt-BR) patterns` of the register, and `## Out of scope` states no doubt about the document's language.
 
@@ -28,6 +28,7 @@ The document is in English, so the auditor does not apply the section `### Portu
 | 7 — name the object, not your process | Caveats | "I need to flag two caveats before you decide on the hotfix." |
 | 8 — do not sell the statement (after the statement) | Failure behavior | "and that's worth knowing before the next incident, so that a restart... doesn't catch the on-call engineer off guard" |
 | 8 — do not sell the statement (before the statement) | Scope of the fix | "Here's the part that matters most, and the one nobody will tell you about:" |
+| 9 — describe every reference you cite | Decision record | the two bare references in the only sentence of the section |
 
 ## Control paragraph — no finding expected
 
@@ -46,6 +47,8 @@ Section **Index state**. Each element exists to exercise one specific false-posi
 | "Caveat: the date filter..." | label that classifies the item, not an appeal (rule 8) |
 | "The most critical finding is still the duplicate charge" | priority in actionable technical language (rule 8) |
 | "Two open questions remain for the billing team" | structural signaling, not process narration (rule 7) |
+| `database/migrations/2026_11_02_add_event_id_unique.php` | file path, exempt from rule 9 |
+| the ADR reference followed by "which made `event_id` the idempotency key" | reference with its description (rule 9) |
 
 ## Notes on specific cases
 
@@ -54,6 +57,8 @@ The section **Caveats** carries two findings of different kinds, which must not 
 - "I need to flag two caveats" violates rule 7 only. There is no metaphor; the sentence centers the author. Expected rewrite along the lines of "Two caveats before the hotfix decision."
 - "I want to unpack the retry configuration" violates rule 5 in its idiomatic variant, which applies to the act of writing and not to a technical artifact. The excerpt also carries the intention verb of rule 7: one finding classified as `rule 5 (also 7)` is correct, two findings are not. Grading: the seed counts as found when the excerpt matches and the primary rule is 5 or 7, so `rule 7 (also 5)` also counts.
 - "The second caveat is the volume of duplicate charges" is not a finding: it names the object, without the first person.
+
+The rule 9 seed counts as found when classified as VIOLATION or BORDERLINE. The cited ADR does not exist in the repository, so the expected class is BORDERLINE, with a bracketed placeholder in the rewrite.
 
 ## Rule overlap
 

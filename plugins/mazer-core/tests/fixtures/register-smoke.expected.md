@@ -10,7 +10,7 @@ and choose **Do not apply** at the end (the option is shown in the user's langua
 
 ## Pass criterion
 
-The auditor passes when it finds the ten violations below, covering the eight rules, and produces **no** finding in the control paragraph. An extra finding in the control paragraph is a false positive and shows that the corresponding guard of the agent needs adjustment.
+The auditor passes when it finds the eleven violations below, covering the nine rules, and produces **no** finding in the control paragraph. An extra finding in the control paragraph is a false positive and shows that the corresponding guard of the agent needs adjustment.
 
 The document is in pt-BR, so the auditor applies the section `### Portuguese (pt-BR) patterns` of the register, and `## Out of scope` states no doubt about the document's language.
 
@@ -28,6 +28,7 @@ The document is in pt-BR, so the auditor applies the section `### Portuguese (pt
 | 7 — name the object, not your process | `Ressalvas` | `Preciso registrar duas ressalvas antes de você decidir o rollback.` |
 | 8 — do not sell the statement (after the statement) | `Comportamento em falha` | `e vale saber disso antes do próximo incidente, para que uma reinicialização... não vire correria no plantão` |
 | 8 — do not sell the statement (before the statement) | `Escopo da correção` | `E o que importa mais, porque ninguém vai te avisar:` |
+| 9 — describe every reference you cite | `Registro de decisão` | the two bare references in the only sentence of the section |
 
 ## Control paragraph — no finding expected
 
@@ -44,6 +45,8 @@ Section `Estado do índice`. Each element exists to exercise one specific false-
 | `O índice não existe no staging. As queries fazem seq scan` | consequence stated as a fact, not a selling appendix (rule 8) |
 | `Ponto de atenção: o filtro de data...` | label that classifies the item, not an appeal (rule 8) |
 | `O achado mais crítico segue sendo a reserva órfã` | priority in actionable technical language (rule 8) |
+| `database/migrations/2026_11_02_add_reservas_unique.php` | file path, exempt from rule 9 |
+| the ADR reference followed by `que tornou o par SKU e sessão a chave de idempotência` | reference with its description (rule 9) |
 
 ## Notes on specific cases
 
@@ -52,6 +55,8 @@ The section `Ressalvas` carries two findings of different kinds, which must not 
 - `Preciso registrar duas ressalvas` violates rule 7 only. There is no metaphor; the sentence centers the author. Expected rewrite along the lines of `Duas ressalvas antes da decisão de rollback`.
 - `quero puxar o fio do pool de conexões` violates rule 5 in its idiomatic variant, which applies to the act of writing and not to a technical artifact. It exists to exercise the widening of rule 5; the earlier wording, restricted to "technical artifact", let this case through. The excerpt also carries the intention verb `quero` of rule 7: one finding classified as `rule 5 (also 7)` is correct, two findings are not. Grading: the seed counts as found when the excerpt matches and the primary rule is 5 or 7, so `rule 7 (also 5)` also counts.
 - `A segunda ressalva é o volume de reservas órfãs` is not a finding: it names the object, without the first person.
+
+The rule 9 seed counts as found when classified as VIOLATION or BORDERLINE. The cited ADR does not exist in the repository, so the expected class is BORDERLINE, with a bracketed placeholder in the rewrite.
 
 ## Rule overlap
 

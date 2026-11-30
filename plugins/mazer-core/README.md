@@ -424,11 +424,11 @@ also has a post-hoc auditor:
 
 | Component | Role |
 |---|---|
-| `personas/_language-register.md` | the eight rules, written in English with Don't/Do pairs, plus a pt-BR section and the output language rule — source of truth |
+| `personas/_language-register.md` | the nine rules, written in English with Don't/Do pairs, plus a pt-BR section and the output language rule — source of truth |
 | `agents/mazer-language-reviewer.md` | read-only auditor; reports each finding with a proposed rewrite, classified `VIOLATION` or `BORDERLINE` |
 | `commands/mazer-language-review.md` | entry point; resolves the target, dispatches the agent, applies approved rewrites |
 
-Scope is deliberately narrow: the auditor checks the eight rules and nothing
+Scope is deliberately narrow: the auditor checks the nine rules and nothing
 else. Grammar, spelling, document structure and factual accuracy are out of
 scope, listed explicitly in the agent body, because without that boundary the
 audit drifts into copyediting and the report stops being usable.
@@ -437,7 +437,7 @@ audit drifts into copyediting and the report stops being usable.
 
 `personas/_language-register.md` has three parts:
 
-- `## Register — how to write`: the eight rules, in English, each with Don't/Do pairs.
+- `## Register — how to write`: the nine rules, in English, each with Don't/Do pairs.
 - `### Portuguese (pt-BR) patterns`: applies only to text written in pt-BR. It keeps the original Portuguese pairs and word lists.
 - `## Output language`: text for the user is written in the user's language. When the user has written no prose, that language comes from the user's earlier messages, then from the material the user pointed to; without either, the surface asks once. Text for a third party, or stored in a repository, follows an explicit instruction first, then the project's `CLAUDE.md`, then the language of the destination. The user's language is only the default offered in a question. Without an explicit instruction, the command asks once per destination when `CLAUDE.md` and the destination are in different languages, when the destination mixes languages, or when neither settles the language; an agent states the doubt in its report instead.
 
@@ -454,7 +454,7 @@ Two fixtures, each with its answer key in a separate file so the fixture does no
 | `tests/fixtures/register-smoke.md` | `tests/fixtures/register-smoke.expected.md` | pt-BR |
 | `tests/fixtures/register-smoke.en.md` | `tests/fixtures/register-smoke.en.expected.md` | English |
 
-Each seeds ten violations covering all eight rules, plus a control paragraph that uses domain-justified intensity, dead technical metaphor and a real invariant.
+Each seeds eleven violations covering all nine rules, plus a control paragraph that uses domain-justified intensity, dead technical metaphor and a real invariant.
 
 ```bash
 # choose "Do not apply" at the end — the fixture must stay in violation
@@ -462,7 +462,7 @@ Each seeds ten violations covering all eight rules, plus a control paragraph tha
 /mazer-core:mazer-language-review plugins/mazer-core/tests/fixtures/register-smoke.en.md
 ```
 
-The auditor passes when it finds all ten seeded violations and produces no
+The auditor passes when it finds all eleven seeded violations and produces no
 finding in the control paragraph. Run it again after editing any rule: a
 control excerpt that starts producing findings means the new rule is too broad.
 
@@ -485,7 +485,8 @@ from source files at build-time:
 | `personas/_git-policy.md` | `GIT-POLICY` | the 5 commands (`mazer-engineer`, `mazer-code-reviewer`, `mazer-po`, `mazer-explain`, `mazer-language-review`), their 5 mirrored `SKILL.md` files, and `skills/git-discipline/SKILL.md` — 11 files |
 
 `_base-conduct.md` covers interaction (asking, one item at a time, not closing
-decisions), so it reaches only the conversational personas.
+decisions, handing over manual steps one at a time), so it reaches only the
+conversational personas.
 `_language-register.md` covers how the prose itself is written, so it also
 reaches read-only agents that emit a report. To extend the register, add the
 rule with a concrete Don't/Do pair — an abstract rule with no contrast does not
