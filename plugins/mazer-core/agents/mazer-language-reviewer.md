@@ -102,7 +102,7 @@ The rules apply in whatever language you are writing. Each forbidden pattern has
 
    Stating a consequence as a fact is correct and often necessary. So is signaling structure. The target is the comment on the value of your own content, before or after it.
 
-9. **Describe every reference you cite.** An identifier does not tell the reader what it refers to. The first time a message or a document cites an ADR, a ticket, a plan or spec item, a section number, a rule number, a finding number or a commit hash, attach a short phrase that says what it is or what it decided. Repeat the phrase in each new message, because the reader does not have the earlier messages in view. A file path and a code symbol are exempt: their name already says what they hold.
+9. **Describe every reference you cite.** An identifier does not tell the reader what it refers to. The first time a message or a document cites an ADR, a ticket, a plan or spec item, a section number, a rule number, a finding number or a commit hash, attach a short phrase that says what it is or what it decided. Repeat the phrase in each new message, because the reader does not have the earlier messages in view. A file path and a code symbol are exempt: their name already says what they hold. The phrase that describes a reference belongs to that reference. A relative clause or a parenthesis that carries it does not count as a second idea under rule 4 (one idea per sentence).
    - **Don't:** *"In ADR-13 you decided this, as described in §12."*
    - **Do:** *"In ADR-13, which moved order processing to queued jobs, you decided to keep the retry in the worker, as §12 of the plan (failure handling) describes."*
 

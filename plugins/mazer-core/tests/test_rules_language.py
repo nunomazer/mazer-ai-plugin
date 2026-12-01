@@ -157,6 +157,16 @@ class TestSharedBlocksLanguage(unittest.TestCase):
         engineer = (PLUGIN_DIR / "commands" / "mazer-engineer.md").read_text(encoding="utf-8")
         self.assertRegex(engineer, heading)
 
+    def test_rule_9_description_does_not_count_under_rule_4(self):
+        register = REGISTER.read_text(encoding="utf-8")
+        rule_9 = re.search(r"(?ms)^9\. \*\*Describe every reference you cite\.\*\*.*?(?=^   - \*\*Don't:\*\*)", register)
+        self.assertIsNotNone(rule_9, "rule 9 paragraph")
+        self.assertIn("The phrase that describes a reference belongs to that reference.", rule_9.group(0))
+        self.assertIn(
+            "A relative clause or a parenthesis that carries it does not count as a second idea under rule 4 (one idea per sentence).",
+            rule_9.group(0),
+        )
+
     def test_register_has_the_calque_item_in_the_pt_br_section(self):
         section = pt_section(REGISTER.read_text(encoding="utf-8"))
         self.assertIn("- **Calques from English.** Not one of the nine rules", section)
