@@ -208,7 +208,7 @@ Application rules:
 
 ## 6. Report the result
 
-A short table: finding, rule, applied or not, and the reason when not applied. At the end, how many excerpts were changed in each file.
+A short table: finding, rule with its short name, applied or not, and the reason when not applied. At the end, how many excerpts were changed in each file.
 
 <!-- GIT-POLICY BEGIN — synced from plugins/mazer-core/personas/_git-policy.md; run tools/sync-personas-conduct.sh after editing the source -->
 

@@ -392,6 +392,20 @@ class TestLanguageReviewCommand(RenamedCommandAssertions, unittest.TestCase):
                 self.assertEqual(control.count("ADR-9"), 2)
                 self.assertIn("the later citation of the same ADR, without the description", key_control)
 
+    def test_secondary_rules_carry_their_short_name(self):
+        agent = LANGUAGE_REVIEWER_AGENT.read_text(encoding="utf-8")
+        command = LANGUAGE_REVIEW_COMMAND.read_text(encoding="utf-8")
+        self.assertIn("`rule 8 (do not sell the statement; also 2, no punchlines)`", REGISTER_BLOCK_RE.sub("", agent))
+        self.assertIn("rule with its short name", markdown_section(command, "## 6. Report the result"))
+        for path in (
+            LANGUAGE_REVIEWER_AGENT,
+            LANGUAGE_REVIEW_COMMAND,
+            FIXTURES_DIR / "register-smoke.expected.md",
+            FIXTURES_DIR / "register-smoke.en.expected.md",
+        ):
+            with self.subTest(path=path.name):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"\(also \d+\)")
+
     def test_answer_keys_do_not_name_the_rule_9_references(self):
         for fixture, key in (("register-smoke.md", "register-smoke.expected.md"), ("register-smoke.en.md", "register-smoke.en.expected.md")):
             fixture_text = (FIXTURES_DIR / fixture).read_text(encoding="utf-8")

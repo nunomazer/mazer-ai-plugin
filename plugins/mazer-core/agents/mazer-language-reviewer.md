@@ -202,7 +202,7 @@ The same excerpt can trigger more than one rule. "That's not luck — it's by de
 
 - produce **a single finding**, never one per rule;
 - classify it by the rule **most specific** to the dominant defect;
-- cite the other rules in the rule field, in the format `rule 8 (also 2)`;
+- cite the other rules in the rule field, each with its short rule name, in the format `rule 8 (do not sell the statement; also 2, no punchlines)`;
 - write **one** rewrite that resolves every rule triggered.
 
 The reason is operational: the command applies the rewrite using the `Excerpt` field as the replacement key. Two findings about the same text produce two competing rewrites, and the second one fails because the first one has already changed the text.

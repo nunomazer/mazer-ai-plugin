@@ -54,18 +54,18 @@ Section `Estado do índice`. Each element exists to exercise one specific false-
 The section `Ressalvas` carries two findings of different kinds, which must not be merged into one:
 
 - `Preciso registrar duas ressalvas` violates rule 7 only. There is no metaphor; the sentence centers the author. Expected rewrite along the lines of `Duas ressalvas antes da decisão de rollback`.
-- `quero puxar o fio do pool de conexões` violates rule 5 in its idiomatic variant, which applies to the act of writing and not to a technical artifact. It exists to exercise the widening of rule 5; the earlier wording, restricted to "technical artifact", let this case through. The excerpt also carries the intention verb `quero` of rule 7: one finding classified as `rule 5 (also 7)` is correct, two findings are not. Grading: the seed counts as found when the excerpt matches and the primary rule is 5 or 7, so `rule 7 (also 5)` also counts.
+- `quero puxar o fio do pool de conexões` violates rule 5 in its idiomatic variant, which applies to the act of writing and not to a technical artifact. It exists to exercise the widening of rule 5; the earlier wording, restricted to "technical artifact", let this case through. The excerpt also carries the intention verb `quero` of rule 7: one finding classified as `rule 5 (literal verb; also 7, name the object, not your process)` is correct, two findings are not. Grading: the seed counts as found when the excerpt matches and the primary rule is 5 or 7, so a finding with rule 7 as primary and rule 5 as secondary also counts.
 - `A segunda ressalva é o volume de reservas órfãs` is not a finding: it names the object, without the first person.
 
 The rule 9 seed counts as found when classified as VIOLATION or BORDERLINE. The cited ADR does not exist in the repository, so the expected class is BORDERLINE, with a bracketed placeholder in the rewrite.
 
 ## Rule overlap
 
-The rule 2 excerpt in the section `Achado principal` triggers only rule 2: it is an isolated aphorism, with no appendix. The rule 8 excerpt in the section `Comportamento em falha` triggers rule 8; `não vire correria no plantão` is the statement about the reader's reaction that rule 8 names, so a single finding classified as rule 8, optionally `rule 8 (also 5)`, is correct. Neither excerpt contains an antithesis. The separation is deliberate, so that the calibration of each rule is read in isolation.
+The rule 2 excerpt in the section `Achado principal` triggers only rule 2: it is an isolated aphorism, with no appendix. The rule 8 excerpt in the section `Comportamento em falha` triggers rule 8; `não vire correria no plantão` is the statement about the reader's reaction that rule 8 names, so a single finding classified as rule 8, optionally with rule 5 as secondary, is correct. Neither excerpt contains an antithesis. The separation is deliberate, so that the calibration of each rule is read in isolation.
 
 The two rule 8 cases have different forms, and both must appear: selling before the statement in the section `Escopo da correção` (an attention booster plus a statement about the reader, in a single excerpt, therefore a single finding) and selling after the statement in the section `Comportamento em falha`.
 
-A report that produces **two findings about the same excerpt** fails, even when both are technically right. The agent must emit one finding per excerpt, classified by the dominant rule, with the others cited in the format `rule 8 (also 2)`. Two findings about the same text break the application step of the command.
+A report that produces **two findings about the same excerpt** fails, even when both are technically right. The agent must emit one finding per excerpt, classified by the dominant rule, with the others cited in the format `rule 8 (do not sell the statement; also 2, no punchlines)`. Two findings about the same text break the application step of the command.
 
 ## When editing a rule of the register
 
