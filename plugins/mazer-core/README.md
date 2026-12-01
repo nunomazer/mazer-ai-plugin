@@ -525,8 +525,6 @@ The JSON validator checks shape and the fresh reader checks clarity; neither com
 - A later correction from the sensitive-data check or a destination change does not reopen verification, because it swaps values for markers; the delivery says so.
 - Where the subagent tool takes a model, the writer and the verifier use the most capable one available; the reader review keeps the default. Without subagents, verification runs in the session and is reported as not independent.
 
-The orchestrator records how the content check ended in `provenance.verification` (`concluded`, `not_concluded` or `in_session`) and copies the JSON to the document folder; the renderer validates the value.
-
 ### Destinations
 
 - **Local HTML**: always generated.
@@ -557,6 +555,8 @@ A non-technical audience changes the structure. The question axes and the proven
 | Closing | Technical closing for the target | PR or branch: "What changes for the people who use the system" (`user_impact`); spec, plan and ticket keep their closing |
 | Question axes | Axes of the technical document | `purpose` and `effect` |
 | Source lists | Open in the provenance section | Collapsed in the provenance section |
+
+The orchestrator records how the content check ended in `provenance.verification` (`concluded`, `not_concluded` or `in_session`) and copies the JSON to the document folder; the renderer validates the value.
 
 Only the Linux flow has been tested. Python 3.7+ and Chrome discovery for macOS and Windows exist in this version but are untested there; outside Linux, the delivery says so. The scripts run with `-X utf8`, so their output is UTF-8 on Windows too.
 
