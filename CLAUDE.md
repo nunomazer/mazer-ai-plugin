@@ -69,7 +69,7 @@ After changes, run the `plugin-dev:plugin-validator` agent on `mazer-core`.
 
 - **No secrets in the repo.** Credentials, tokens, API keys never go in skills, agents, or any file. The repo is public.
 - **No client data.** Client and company names, hosts, repositories, workspace paths, ticket keys and excerpts of client code never enter the repository. Run `tools/check-public-terms.sh` before every commit that adds examples or docs.
-- **Git is user-only.** No `git add` or `git commit` without an explicit, present-tense order from the user in the current turn. One commit offer is allowed once a task is finished; if refused, don't repeat it for the rest of the session. `git push` is never run by Claude — it's blocked by both the hook and the account `deny` rule. Commit messages never carry `Co-Authored-By: ... Claude`, "Generated with Claude Code", the robot emoji, `Claude-Session:`, or a `claude.ai/code/session` link.
+- **Push is user-only.** `git push` is never run by Claude — it's blocked by both the hook and the account `deny` rule. Commit messages never carry `Co-Authored-By: ... Claude`, "Generated with Claude Code", the robot emoji, `Claude-Session:`, or a `claude.ai/code/session` link.
 - **YAGNI.** Don't invent skills/agents until the user describes a real workflow that needs them. Empty `.gitkeep` slots are fine.
 
 ## Future portability
