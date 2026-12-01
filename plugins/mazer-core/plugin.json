@@ -1,6 +1,6 @@
 {
   "name": "mazer-core",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Engineering personas, code review, didactic explanations of changes and git discipline for Antigravity.",
   "author": {
     "name": "Ademir Mazer Junior"
