@@ -4710,6 +4710,35 @@ class TestCli(unittest.TestCase):
         persona = (SCRIPTS_DIR.parent / "personas" / "explain-verification-video.md").read_text(encoding="utf-8")
         self.assertIn(persona[persona.index("-->") + 3 :].strip(), rules)
 
+    PT_BR_PATTERNS_RE = re.compile(r"(?ms)^### Portuguese \(pt-BR\) patterns\n.*?(?=^#{1,3} )")
+
+    def test_write_rules_removes_only_the_pt_br_patterns_for_en_and_es(self):
+        for mode in ("writing", "video"):
+            full = self.tmp / f"{mode}-full.md"
+            code, _, err = self.run_cli(["--write-rules", mode, "--out", str(full)])
+            self.assertEqual(code, 0, err)
+            full_rules = full.read_text(encoding="utf-8")
+            section = self.PT_BR_PATTERNS_RE.search(full_rules)
+            self.assertIsNotNone(section, mode)
+            self.assertIn("**Calques from English.**", section.group(0))
+            for lang in ("en", "es"):
+                target = self.tmp / f"{mode}-{lang}.md"
+                code, _, err = self.run_cli(["--write-rules", mode, "--out", str(target), "--lang", lang])
+                self.assertEqual(code, 0, err)
+                rules = target.read_text(encoding="utf-8")
+                self.assertNotIn("### Portuguese (pt-BR) patterns", rules, (mode, lang))
+                self.assertEqual(rules, full_rules.replace(section.group(0), ""), (mode, lang))
+
+    def test_write_rules_keeps_the_pt_br_patterns_for_pt_br(self):
+        for mode in ("writing", "video"):
+            default, pt_br = self.tmp / f"{mode}-default.md", self.tmp / f"{mode}-pt-br.md"
+            code, _, err = self.run_cli(["--write-rules", mode, "--out", str(default)])
+            self.assertEqual(code, 0, err)
+            code, _, err = self.run_cli(["--write-rules", mode, "--out", str(pt_br), "--lang", "pt-BR"])
+            self.assertEqual(code, 0, err)
+            self.assertIn("### Portuguese (pt-BR) patterns", pt_br.read_text(encoding="utf-8"), mode)
+            self.assertEqual(pt_br.read_text(encoding="utf-8"), default.read_text(encoding="utf-8"), mode)
+
     def test_write_rules_reports_a_missing_persona_file_accurately(self):
         import unittest.mock as mock
 

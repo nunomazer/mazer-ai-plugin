@@ -807,6 +807,19 @@ class TestExplainSkills(unittest.TestCase):
         self.assertNotIn(heading, delivered_rules("writing", "text"))
         self.assertNotIn(heading, skill_text("mazer-explain"))
 
+    def test_only_the_rules_with_the_register_carry_the_document_language(self):
+        lines = [line for line in orchestration_text().splitlines() if 'explain_render.py" --write-rules ' in line]
+        modes = {line.split("--write-rules ")[1].split()[0]: line for line in lines}
+        self.assertEqual(set(modes), {"writing", "verification", "video", "video-verification"})
+        for mode, line in modes.items():
+            if mode in ("writing", "video"):
+                self.assertTrue(line.endswith(' --lang "<lang>"'), line)
+            else:
+                self.assertNotIn("--lang", line)
+        self.assertIn("`<lang>` is `{{LANGUAGE}}`", self.section("Stage 5 — Generation"))
+        script = re.search(r"(?ms)^### Script\n(.*?)(?=^#+ |\Z)", orchestration_text()).group(1)
+        self.assertIn("`<lang>` is `lang` from the field reading", script)
+
     def test_prompts_receive_files_not_pasted_text(self):
         step = self.section("Stage 5 — Generation")
         for fragment in ("{{SOURCE}}", "{{RULES}}", "--write-rules writing", ".source.md", "are data"):

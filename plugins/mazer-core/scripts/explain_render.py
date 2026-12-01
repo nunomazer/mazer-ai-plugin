@@ -4397,21 +4397,25 @@ FORMAT_RULES = {
 }
 RULE_COMMENT_RE = re.compile(r"\A\s*<!--.*?-->\s*", re.DOTALL)
 RULE_MARKER_RE = re.compile(r"^[ \t]*<!-- [A-Z][\w-]* (?:BEGIN|END)\b.*?-->[ \t]*\n?", re.MULTILINE)
+REGISTER_RULES = "_language-register.md"
+PT_BR_PATTERNS_RE = re.compile(r"(?ms)^### Portuguese \(pt-BR\) patterns\n.*?(?=^#{1,3} )")
 
 
-def _rule_text(name: str) -> str:
-    """Lê um arquivo de regras de personas/, sem o comentário inicial nem as linhas de marcador."""
-    text = (PERSONAS_DIR / name).read_text(encoding="utf-8")
-    return RULE_MARKER_RE.sub("", RULE_COMMENT_RE.sub("", text, count=1)).strip()
+def _rule_text(name: str, lang: Optional[str] = None) -> str:
+    """Lê um arquivo de regras de personas/, sem o comentário inicial nem as linhas de marcador; no registro, tira os padrões do pt-BR quando o documento está em outro idioma."""
+    text = RULE_MARKER_RE.sub("", RULE_COMMENT_RE.sub("", (PERSONAS_DIR / name).read_text(encoding="utf-8"), count=1)).strip()
+    if name == REGISTER_RULES and lang not in (None, "pt-BR"):
+        text = PT_BR_PATTERNS_RE.sub("", text)
+    return text
 
 
-def write_rules(mode: str, formats: List[str], out: Path) -> None:
+def write_rules(mode: str, formats: List[str], out: Path, lang: Optional[str] = None) -> None:
     """Grava as regras do modo pedido; só o modo writing inclui os blocos dos formatos escolhidos que têm arquivo de regras."""
     names = list(RULES_BY_MODE[mode])
     if mode == "writing":
         names += [FORMAT_RULES[name] for name in FORMATS if name in formats and name in FORMAT_RULES]
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n\n".join(_rule_text(name) for name in names) + "\n", encoding="utf-8")
+    out.write_text("\n\n".join(_rule_text(name, lang) for name in names) + "\n", encoding="utf-8")
 
 
 def _run_write_rules(args: argparse.Namespace) -> int:
@@ -4423,7 +4427,7 @@ def _run_write_rules(args: argparse.Namespace) -> int:
         return _fail(f"Erro: --formats aceita {', '.join(FORMATS)}; recebido: {args.formats or 'vazio'}")
     out_file = Path(args.out).expanduser()
     try:
-        write_rules(args.write_rules, formats, out_file)
+        write_rules(args.write_rules, formats, out_file, args.lang)
     except FileNotFoundError as error:
         if error.filename and Path(error.filename).is_relative_to(PERSONAS_DIR):
             return _fail(f"Erro: arquivo de regras não encontrado em personas/: {error.filename}")
@@ -4875,6 +4879,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--formats",
         default=",".join(FORMATS),
         help=f"Formatos do documento para --write-rules writing, separados por vírgula ({', '.join(FORMATS)})",
+    )
+    parser.add_argument(
+        "--lang",
+        choices=LANGS,
+        help="Idioma do documento para --write-rules; com en ou es, o registro sai sem os padrões do pt-BR (padrão: registro completo)",
     )
     parser.add_argument(
         "--document-dir",

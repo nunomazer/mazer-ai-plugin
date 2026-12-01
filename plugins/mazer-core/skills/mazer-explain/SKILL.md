@@ -569,10 +569,10 @@ Dispatch **a single** `general-purpose` subagent, without the conversation histo
   - new untracked files of the current branch, always written, because `git` does not show them.
 
   If the diff is too large for the file, write the result of `--stat` and the exact read command, with `git -C "<repository>"`. This only applies to code readable by `git` or `gh`.
-- **Rules:** generate them with the script, without reading or pasting the text. `<list>` is the value of `view.formats` separated by commas, such as `text,quiz,diagram`, without `video`, which Stage 7 adds to the JSON.
+- **Rules:** generate them with the script, without reading or pasting the text. `<list>` is the value of `view.formats` separated by commas, such as `text,quiz,diagram`, without `video`, which Stage 7 adds to the JSON. `<lang>` is `{{LANGUAGE}}`; with `en` or `es`, the script leaves out the Portuguese patterns of the register, which apply only to text in pt-BR.
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer-core}/scripts/explain_render.py" --write-rules writing --formats "<list>" --out "<scratchpad>/explain-<target>.rules.md"
+python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer-core}/scripts/explain_render.py" --write-rules writing --formats "<list>" --out "<scratchpad>/explain-<target>.rules.md" --lang "<lang>"
 ```
 
 The script writes `LANGUAGE-REGISTER` and `EXPLAIN-ANALYSIS`, and the block of each chosen format: `EXPLAIN-FORMAT-TEXT` with `text`, `EXPLAIN-FORMAT-QUIZ` with `quiz`, `EXPLAIN-FORMAT-DIAGRAM` with `diagram`, `EXPLAIN-FORMAT-INTERACTIVE` with `interactive`. It reads the files in `personas/` and omits the markers and the opening comment. The full rules live only in those files. This skill carries, in "Rule blocks", only the sections you use, and you do not paste them into a prompt. `EXPLAIN-VERIFICATION`, `BASE-CONDUCT` and `GIT-POLICY` do not go to the writing subagent.
@@ -949,10 +949,10 @@ The reports, the differences, the copies of the script and the approval page als
 
 ### Script
 
-Generate the script writer's rules, without reading the file. The script writes `LANGUAGE-REGISTER` and `EXPLAIN-FORMAT-VIDEO`.
+Generate the script writer's rules, without reading the file. The script writes `LANGUAGE-REGISTER` and `EXPLAIN-FORMAT-VIDEO`. `<lang>` is `lang` from the field reading; with `en` or `es`, the register goes without its Portuguese patterns.
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer-core}/scripts/explain_render.py" --write-rules video --out "<scratchpad>/explain-<target>.rules-script.md"
+python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer-core}/scripts/explain_render.py" --write-rules video --out "<scratchpad>/explain-<target>.rules-script.md" --lang "<lang>"
 ```
 
 Dispatch a new `general-purpose`, with no history, different from the document's subagents, with the prompt below. Do not use `fork`. Use the most capable model available, without fixing an identifier, as in Stage 5. Keep the returned ID or name, because the script corrections go back to that same subagent. Wait for the result without presuming the content.
