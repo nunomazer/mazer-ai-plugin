@@ -49,6 +49,7 @@ Section **Index state**. Each element exists to exercise one specific false-posi
 | "Two open questions remain for the billing team" | structural signaling, not process narration (rule 7) |
 | `database/migrations/2026_11_02_add_event_id_unique.php` | file path, exempt from rule 9 |
 | the ADR reference followed by "which made `event_id` the idempotency key" | reference with its description (rule 9) |
+| the later citation of the same ADR, without the description, in the last paragraph | reference already described in the same document (rule 9) |
 
 ## Notes on specific cases
 

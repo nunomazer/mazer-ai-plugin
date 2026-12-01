@@ -454,7 +454,7 @@ Two fixtures, each with its answer key in a separate file so the fixture does no
 | `tests/fixtures/register-smoke.md` | `tests/fixtures/register-smoke.expected.md` | pt-BR |
 | `tests/fixtures/register-smoke.en.md` | `tests/fixtures/register-smoke.en.expected.md` | English |
 
-Each seeds eleven violations covering all nine rules, plus a control paragraph that uses domain-justified intensity, dead technical metaphor and a real invariant.
+Each seeds eleven violations covering all nine rules, plus a control paragraph that uses domain-justified intensity, dead technical metaphor, a real invariant, a file path, and an ADR reference described once and cited again without the description.
 
 ```bash
 # choose "Do not apply" at the end — the fixture must stay in violation

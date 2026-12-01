@@ -47,6 +47,7 @@ Section `Estado do índice`. Each element exists to exercise one specific false-
 | `O achado mais crítico segue sendo a reserva órfã` | priority in actionable technical language (rule 8) |
 | `database/migrations/2026_11_02_add_reservas_unique.php` | file path, exempt from rule 9 |
 | the ADR reference followed by `que tornou o par SKU e sessão a chave de idempotência` | reference with its description (rule 9) |
+| the later citation of the same ADR, without the description, in the last paragraph | reference already described in the same document (rule 9) |
 
 ## Notes on specific cases
 

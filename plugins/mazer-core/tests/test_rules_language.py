@@ -377,6 +377,21 @@ class TestLanguageReviewCommand(RenamedCommandAssertions, unittest.TestCase):
         self.assertRegex(own_text, r"(?s)\*\*Found in another file:\*\*.{0,200}`BORDERLINE`.{0,100}source path")
         self.assertIn("A rule 9 finding whose description comes from another file or was not found is also `BORDERLINE`.", own_text)
 
+    def test_reference_described_earlier_and_cited_again_is_a_control_case(self):
+        own_text = REGISTER_BLOCK_RE.sub("", LANGUAGE_REVIEWER_AGENT.read_text(encoding="utf-8"))
+        self.assertIn("an identifier that the same document already described are correct", own_text)
+        for fixture, key, section in (
+            ("register-smoke.md", "register-smoke.expected.md", "## Estado do índice"),
+            ("register-smoke.en.md", "register-smoke.en.expected.md", "## Index state"),
+        ):
+            control = markdown_section((FIXTURES_DIR / fixture).read_text(encoding="utf-8"), section)
+            key_control = markdown_section(
+                (FIXTURES_DIR / key).read_text(encoding="utf-8"), "## Control paragraph — no finding expected"
+            )
+            with self.subTest(fixture=fixture):
+                self.assertEqual(control.count("ADR-9"), 2)
+                self.assertIn("the later citation of the same ADR, without the description", key_control)
+
     def test_answer_keys_do_not_name_the_rule_9_references(self):
         for fixture, key in (("register-smoke.md", "register-smoke.expected.md"), ("register-smoke.en.md", "register-smoke.en.expected.md")):
             fixture_text = (FIXTURES_DIR / fixture).read_text(encoding="utf-8")
