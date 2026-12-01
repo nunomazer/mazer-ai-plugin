@@ -586,6 +586,18 @@ class TestExplainIdentifiers(unittest.TestCase):
     def test_explain_command_is_english(self):
         self.assertEqual(portuguese_words(english_text(COMMANDS_DIR / "mazer-explain.md")), [])
 
+    def test_missing_tools_form_a_single_step(self):
+        for path in (COMMANDS_DIR / "mazer-explain.md", PLUGIN_DIR / "skills" / "mazer-explain" / "SKILL.md"):
+            step = re.search(r"(?m)^   2\. \*\*Missing in the system\.\*\*.*$", path.read_text(encoding="utf-8"))
+            with self.subTest(path=path.name):
+                self.assertIsNotNone(step)
+                self.assertIn("The installation commands go in one message.", step.group(0))
+                self.assertIn(
+                    "Under item 10 of the conduct (hand over manual steps one at a time), they form a single step: "
+                    "nothing needs checking between them, and the next call of the command checks the result.",
+                    step.group(0),
+                )
+
     def test_triage_labels_are_shown_in_the_user_language(self):
         command = (COMMANDS_DIR / "mazer-explain.md").read_text(encoding="utf-8")
         match = re.search(r"(?ms)^## Stage 4 — Triage\n(.*?)(?=^## |\Z)", command)
