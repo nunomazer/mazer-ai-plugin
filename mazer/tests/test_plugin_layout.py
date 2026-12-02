@@ -14,7 +14,7 @@ USER_INVOKED = (
     "mazer-engineer",
     "mazer-explain",
     "mazer-language-review",
-    "mazer-po",
+    "mazer-product-owner",
     "mazer-review-comments",
     "mazer-verify-git-config",
 )
@@ -73,7 +73,10 @@ class TestPluginLayout(unittest.TestCase):
         self.assertTrue(files)
         for path in files:
             with self.subTest(path=str(path.relative_to(PLUGIN_DIR))):
-                self.assertNotIn("mazer-core", path.read_text(encoding="utf-8"))
+                text = path.read_text(encoding="utf-8")
+                self.assertNotIn("mazer-core", text)
+                self.assertNotRegex(text, r"\bmazer-po\b")
+                self.assertNotIn("po-toolkit", text)
 
     def test_commands_dir_is_gone(self):
         self.assertFalse((PLUGIN_DIR / "commands").exists())

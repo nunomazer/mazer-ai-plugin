@@ -266,17 +266,17 @@ class TestCodeReviewerCommand(unittest.TestCase):
         self.assertEqual(portuguese_words(english_text(path)), [])
 
 
-class TestPoCommand(unittest.TestCase):
-    def test_po_is_english(self):
-        command = SKILLS_DIR / "mazer-po" / "SKILL.md"
-        for path in (command, PERSONAS_DIR / "po-toolkit.md"):
+class TestProductOwnerSkill(unittest.TestCase):
+    def test_product_owner_is_english(self):
+        command = SKILLS_DIR / "mazer-product-owner" / "SKILL.md"
+        for path in (command, PERSONAS_DIR / "product-owner-toolkit.md"):
             with self.subTest(path=path.name):
                 self.assertEqual(portuguese_words(english_text(path)), [])
         text = command.read_text(encoding="utf-8")
         self.assertNotIn("arquiteto-solucoes", text)
         self.assertIn("solutions-architect", text)
         self.assertIn("`As a [persona], I want [action], so that [value]`, written in the output language", text)
-        toolkit = (PERSONAS_DIR / "po-toolkit.md").read_text(encoding="utf-8")
+        toolkit = (PERSONAS_DIR / "product-owner-toolkit.md").read_text(encoding="utf-8")
         self.assertIn("`duplicata` (a trade bill, not a copy)", toolkit)
 
 

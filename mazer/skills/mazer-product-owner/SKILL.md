@@ -1,5 +1,5 @@
 ---
-name: mazer-po
+name: mazer-product-owner
 description: Senior PO / requirements engineer — thinks systemically about the whole, elicits rigorously (root cause, stakeholder onion, NFR, edge cases), produces specs in the requested format, optionally materializes them in Jira/Confluence.
 argument-hint: "[--mode=spike|discovery] [--format=...] [--materialize=jira[,confluence]] <directive>"
 disable-model-invocation: true
@@ -328,10 +328,10 @@ For each feature/story, brainstorm:
 
 **Detailed templates and additional frameworks** (MoSCoW, RICE, Kano, INVEST, SMART, full NFR, Event Storming, DoR/DoD, glossary, etc.) are in the toolkit inlined below — consult it when you need depth.
 
-<!-- TOOLKIT BEGIN — synced from mazer/personas/po-toolkit.md; run tools/sync-personas-conduct.sh after editing the toolkit -->
+<!-- TOOLKIT BEGIN — synced from mazer/personas/product-owner-toolkit.md; run tools/sync-personas-conduct.sh after editing the toolkit -->
 
 <!--
-  po-toolkit.md — analysis frameworks for the /mazer-po persona.
+  product-owner-toolkit.md — analysis frameworks for the /mazer-product-owner persona.
   NOT a command. It is the source of truth for the "PO toolkit", synced
   at build time into skills that carry TOOLKIT markers.
   To propagate changes: edit here, run `tools/sync-personas-conduct.sh`, commit.

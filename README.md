@@ -8,7 +8,7 @@ This repository is a **marketplace** with one plugin, `mazer`. It gives the assi
 
 | Command | What it does |
 |---|---|
-| `/mazer-po` | Senior PO / requirements engineer: technical spikes and product discovery, specs as user stories, epics, use cases, BDD or Jira cards, optionally created in Jira/Confluence |
+| `/mazer-product-owner` | Senior PO / requirements engineer: technical spikes and product discovery, specs as user stories, epics, use cases, BDD or Jira cards, optionally created in Jira/Confluence |
 | `/mazer-engineer` | Senior engineer: spec, plan, execution, and answering a received code review |
 | `/mazer-code-reviewer` | Tech lead reviewing a PR (GitHub, Azure DevOps or local) against its ticket and the repository's pipeline rules, with item-by-item triage and vote |
 | `/mazer-explain` | Study document (text, diagrams, quiz, interaction) or narrated video about a PR, branch, spec, plan or ticket |

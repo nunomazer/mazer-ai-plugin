@@ -15,7 +15,7 @@ MIT license. The [repository README](../../README.md) covers the marketplace and
 - [Tutorial: one feature from request to merge](#tutorial-one-feature-from-request-to-merge)
 - [Shared behaviour of the personas](#shared-behaviour-of-the-personas)
 - [`/mazer-engineer`](#mazer-engineer)
-- [`/mazer-po`](#mazer-po)
+- [`/mazer-product-owner`](#mazer-product-owner)
 - [`/mazer-code-reviewer`](#mazer-code-reviewer)
 - [`/mazer-explain`](#mazer-explain)
 - [`/mazer-language-review`](#mazer-language-review)
@@ -36,7 +36,7 @@ The plugin addresses four recurring problems of AI-assisted engineering work:
 | Problem | What the plugin provides |
 |---|---|
 | The assistant agrees too readily, asks several questions at once and treats a provisional direction as a closed decision. | One shared conduct for every persona: critical, one question at a time, no praise, no decision closed before the user closes it. |
-| Each role in the delivery cycle needs a different lens: requirements, implementation, review. | One persona per role: `/mazer-po`, `/mazer-engineer`, `/mazer-code-reviewer`. |
+| Each role in the delivery cycle needs a different lens: requirements, implementation, review. | One persona per role: `/mazer-product-owner`, `/mazer-engineer`, `/mazer-code-reviewer`. |
 | A reviewer or approver has to understand a change before judging it. | `/mazer-explain` builds a study document (text, diagrams, quiz, interaction) or a narrated video, checked against the source by an independent subagent. |
 | Generated prose and code carry noise: rhetoric, apologies, comments that restate the code, AI-authorship marks in commits. | A language register with its auditor, a PHP comment discipline with its auditor, and a git policy enforced by a hook. |
 
@@ -54,7 +54,7 @@ Rules that hold across the whole plugin:
 | Command | Role | Writes outside the conversation |
 |---|---|---|
 | [`/mazer-engineer`](#mazer-engineer) | Senior engineer: spec, plan, execution, and answering a received code review | Code in the workspace; git only on an explicit order |
-| [`/mazer-po`](#mazer-po) | Senior PO / requirements engineer: technical spikes and product discovery | Jira and Confluence, only on request |
+| [`/mazer-product-owner`](#mazer-product-owner) | Senior PO / requirements engineer: technical spikes and product discovery | Jira and Confluence, only on request |
 | [`/mazer-code-reviewer`](#mazer-code-reviewer) | Tech lead reviewing a PR against its ticket, the repository's pipeline rules and the architecture | PR comments and vote, each confirmed |
 | [`/mazer-explain`](#mazer-explain) | Study document or narrated video about a PR, branch, spec, plan or ticket | Local HTML; Claude Artifact only after confirmation |
 | [`/mazer-language-review`](#mazer-language-review) | Audits the prose of a document against the language register | The audited file, for the rewrites you approve |
@@ -117,7 +117,7 @@ See [Hooks](#hooks) for the full behaviour.
 | `gh` CLI, authenticated | GitHub PRs in `/mazer-code-reviewer` and `/mazer-explain` |
 | A `devops.json` with credentials | Azure DevOps, Jira and Redmine access. See [Configuration](#configuration). |
 | The `superpowers` plugin | `/mazer-engineer`, which hands each phase to a `superpowers` skill |
-| The Atlassian MCP server, authenticated | Creating Jira issues and Confluence pages from `/mazer-po` |
+| The Atlassian MCP server, authenticated | Creating Jira issues and Confluence pages from `/mazer-product-owner` |
 | Node 22+, `ffmpeg`, `ffprobe`, Python `venv` or `uv` | The video format of `/mazer-explain` only. See [What you install](#what-you-install). |
 
 ## Installation and onboarding
@@ -174,7 +174,7 @@ This walkthrough follows one feature through the plugin. The ticket key `PROJ-12
 ### 1. Refine the request
 
 ```text
-/mazer-po --mode=discovery --format=user-story Customers want to download their invoices as PDF
+/mazer-product-owner --mode=discovery --format=user-story Customers want to download their invoices as PDF
 ```
 
 What to expect:
@@ -254,7 +254,7 @@ Three source files in `personas/` are inlined at build time into the commands, s
 
 ### Conduct — `personas/_base-conduct.md`
 
-Applies to `/mazer-engineer`, `/mazer-po`, `/mazer-code-reviewer` and `/mazer-explain`.
+Applies to `/mazer-engineer`, `/mazer-product-owner`, `/mazer-code-reviewer` and `/mazer-explain`.
 
 | # | Rule |
 |---|---|
@@ -344,12 +344,12 @@ With `--handoff`, or at the end of an extensive change, the engineer offers to r
 /mazer-engineer --handoff finish the export job and prepare the branch for review
 ```
 
-## `/mazer-po`
+## `/mazer-product-owner`
 
 A senior PO / requirements engineer: business analyst and product owner with an engineer's technical grounding. It discovers, refines and structures requirements. It does not design macro architecture, implement code (`/mazer-engineer`) or judge existing code (`/mazer-code-reviewer`).
 
 ```text
-/mazer-po [--mode=spike|discovery] [--format=<format>] [--materialize=jira[,confluence]] <directive>
+/mazer-product-owner [--mode=spike|discovery] [--format=<format>] [--materialize=jira[,confluence]] <directive>
 ```
 
 ### Modes
@@ -372,7 +372,7 @@ Without `--mode`, the mode comes from the directive ("spike", "feasibility" → 
 | `spike-spec` | Context, questions, expected output, time-box, risks, done criterion |
 | `jira-card` | Summary, description, AC, labels, components, parent epic |
 
-The toolkit inlined from `personas/po-toolkit.md` holds the detailed templates and frameworks: 5 Whys, 5W2H, stakeholder onion, MoSCoW, RICE, Kano, INVEST, SMART, the NFR checklist, Event Storming, DoR/DoD and glossary.
+The toolkit inlined from `personas/product-owner-toolkit.md` holds the detailed templates and frameworks: 5 Whys, 5W2H, stakeholder onion, MoSCoW, RICE, Kano, INVEST, SMART, the NFR checklist, Event Storming, DoR/DoD and glossary.
 
 ### What the PO does in every mode
 
@@ -394,9 +394,9 @@ Runs only on an explicit request (`--materialize=...` or in words), through the 
 ### Examples
 
 ```text
-/mazer-po --mode=spike is it feasible to replace the nightly export with an event stream?
-/mazer-po --format=epic we want a self-service portal for clients to track their cases
-/mazer-po --format=bdd --materialize=jira --jira-project=PROJ customers can download invoices as PDF
+/mazer-product-owner --mode=spike is it feasible to replace the nightly export with an event stream?
+/mazer-product-owner --format=epic we want a self-service portal for clients to track their cases
+/mazer-product-owner --format=bdd --materialize=jira --jira-project=PROJ customers can download invoices as PDF
 ```
 
 ## `/mazer-code-reviewer`
@@ -1073,7 +1073,7 @@ The git snippet is an English restatement of `personas/_git-policy.md`, maintain
 | Claude refuses to commit | No explicit order in the current turn, or a `deny` rule on `git commit` in the repository's `.claude/settings*.json`. Give the order, or check the rule. |
 | A subagent writes comments or commits with marks | Add the [client workspace snippets](#recommended-setup-in-client-workspaces) to that workspace's `CLAUDE.md`. |
 | `/mazer-engineer` does not start the phase skill | The `superpowers` plugin is not installed or not enabled in this workspace. |
-| `/mazer-po` cannot create the Jira issue | The Atlassian MCP server is not authenticated. Authenticate it and ask again. |
+| `/mazer-product-owner` cannot create the Jira issue | The Atlassian MCP server is not authenticated. Authenticate it and ask again. |
 | `ado.py` or `tickets.py` fails to authenticate | Run `ado.py config show` to see which `devops.json` was loaded, then `ado.py config test`. For a self-signed certificate on an on-premise server, set `insecure_ssl: true` for that host. |
 | The video format is not offered or does not render | The environment check ("O que falta") lists what is missing; install it with the command shown. The video needs a harness with subagents. |
 
@@ -1087,12 +1087,12 @@ The persona commands, the reporting agents and selected skills inline shared con
 
 | Source | Marker | Injected into |
 |---|---|---|
-| `personas/_base-conduct.md` | `BASE-CONDUCT` | the 4 commands that load personas (`mazer-engineer`, `mazer-code-reviewer`, `mazer-po`, `mazer-explain`) and their 4 mirrored `SKILL.md` files — 8 files |
+| `personas/_base-conduct.md` | `BASE-CONDUCT` | the 4 commands that load personas (`mazer-engineer`, `mazer-code-reviewer`, `mazer-product-owner`, `mazer-explain`) and their 4 mirrored `SKILL.md` files — 8 files |
 | `personas/_language-register.md` | `LANGUAGE-REGISTER` | the same 4 commands and 4 mirrored `SKILL.md` files, `commands/mazer-language-review.md` and its `SKILL.md`, `agents/mazer-language-reviewer.md`, `agents/mazer-php-comment-reviewer.md` — 12 files |
-| `personas/po-toolkit.md` | `TOOLKIT` | `commands/mazer-po.md` and its `SKILL.md` |
+| `personas/product-owner-toolkit.md` | `TOOLKIT` | `commands/mazer-product-owner.md` and its `SKILL.md` |
 | `personas/explain-analysis.md`, sections `#language`, `#complexity`, `#fresh-reader-review` | `EXPLAIN-ANALYSIS-LANGUAGE`, `EXPLAIN-ANALYSIS-COMPLEXITY`, `EXPLAIN-ANALYSIS-FRESH-READER` | `commands/mazer-explain.md` and `skills/mazer-explain/SKILL.md` |
 | `personas/explain-format-text.md`, section `#document-length` | `EXPLAIN-FORMAT-TEXT-LENGTH` | `commands/mazer-explain.md` and `skills/mazer-explain/SKILL.md` |
-| `personas/_git-policy.md` | `GIT-POLICY` | the 5 commands (`mazer-engineer`, `mazer-code-reviewer`, `mazer-po`, `mazer-explain`, `mazer-language-review`), their 5 mirrored `SKILL.md` files, and `skills/git-discipline/SKILL.md` — 11 files |
+| `personas/_git-policy.md` | `GIT-POLICY` | the 5 commands (`mazer-engineer`, `mazer-code-reviewer`, `mazer-product-owner`, `mazer-explain`, `mazer-language-review`), their 5 mirrored `SKILL.md` files, and `skills/git-discipline/SKILL.md` — 11 files |
 
 `_base-conduct.md` covers interaction (asking, one item at a time, not closing decisions, handing over manual steps one at a time), so it reaches only the conversational personas. `_language-register.md` covers how the prose itself is written, so it also reaches read-only agents that emit a report. To extend the register, add the rule with a concrete Don't/Do pair: an abstract rule with no contrast does not change behaviour.
 
