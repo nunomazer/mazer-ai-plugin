@@ -63,7 +63,7 @@ Code", 🤖, or a Claude-Session / claude.ai session link.
 Rewrite the message without those lines. If the session link came from a
 harness attribution attachment (Remote Control / cloud sessions), the
 durable fix is "attribution": { "sessionUrl": false } in this account's
-settings.json — run /mazer-verify-git-config.
+settings.json — ask the user to run /mazer-verify-git-config.
 EOF
         exit 2
     fi

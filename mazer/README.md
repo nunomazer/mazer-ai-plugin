@@ -4,7 +4,7 @@
 
 It is written for an engineer who works across several client workspaces. It carries no client-specific content: rules for one client or project belong in that project's own `CLAUDE.md` or `.claude/`.
 
-MIT license. The [repository README](../../README.md) covers the marketplace and its layout.
+MIT license. The [repository README](../README.md) covers the marketplace and its layout.
 
 ## Contents
 
@@ -874,7 +874,7 @@ Code", 🤖, or a Claude-Session / claude.ai session link.
 Rewrite the message without those lines. If the session link came from a
 harness attribution attachment (Remote Control / cloud sessions), the
 durable fix is "attribution": { "sessionUrl": false } in this account's
-settings.json — run /mazer-verify-git-config.
+settings.json — ask the user to run /mazer-verify-git-config.
 ```
 
 **Without `jq`.** The payload cannot be parsed, so the hook matches the raw JSON. If it contains `git commit` or `git push`, the command is blocked with a message asking you to install `jq`; otherwise it is allowed. Earlier versions blocked every Bash command in this situation. That was proportionate while the hook gated every git verb. It is not proportionate now, because the hook only validates commit messages and blocks push.
@@ -990,7 +990,7 @@ Set at install time with `--config explain_output_dir=<dir>`, or later in the pl
 
 ## Platform helper scripts
 
-The personas call these scripts through `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<script>"`. In Antigravity the path falls back to `~/.gemini/config/mazer/scripts/`. You can run them yourself to check a configuration.
+The personas call these scripts through `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<script>"`. In Antigravity the path falls back to `~/.gemini/config/plugins/mazer/scripts/`. You can run them yourself to check a configuration.
 
 ### `ado.py` — Azure DevOps Server (2019 and later, on-premise) and Azure DevOps Services
 

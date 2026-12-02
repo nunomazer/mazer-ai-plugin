@@ -19,6 +19,7 @@ USER_INVOKED = (
     "mazer-verify-git-config",
 )
 MODEL_ONLY = ("git-discipline", "writing-php-comments")
+README_FILES = (REPO_ROOT / "README.md", PLUGIN_DIR / "README.md")
 FIELD_ORDER = ("name", "description", "argument-hint", "allowed-tools", "disable-model-invocation")
 
 
@@ -132,6 +133,33 @@ class TestPluginLayout(unittest.TestCase):
         for path in model_facing_files():
             with self.subTest(path=str(path.relative_to(PLUGIN_DIR))):
                 self.assertNotIn("mazer-allow-git", path.read_text(encoding="utf-8"))
+
+    def test_readme_relative_links_resolve(self):
+        for readme in README_FILES:
+            for target in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", readme.read_text(encoding="utf-8")):
+                if re.match(r"[a-z]+:", target):
+                    continue
+                with self.subTest(readme=str(readme.relative_to(REPO_ROOT)), target=target):
+                    self.assertTrue((readme.parent / target).exists())
+
+    def test_readme_antigravity_paths_include_the_plugins_folder(self):
+        for readme in README_FILES:
+            for path in re.findall(r"\.gemini/config/[^\s`)]*", readme.read_text(encoding="utf-8")):
+                with self.subTest(readme=str(readme.relative_to(REPO_ROOT)), path=path):
+                    self.assertTrue(path.startswith(".gemini/config/plugins/"))
+
+    def test_upgrade_section_keeps_a_project_scope_install_in_project_scope(self):
+        text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        section = text.split("## Upgrading from mazer-core", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("--scope project", section)
+
+    def test_hook_asks_the_user_to_run_verify_git_config(self):
+        for path in sorted((PLUGIN_DIR / "hooks").glob("*.sh")) + [PLUGIN_DIR / "README.md"]:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=str(path.relative_to(PLUGIN_DIR))):
+                self.assertNotRegex(text, r"settings\.json — run /mazer-verify-git-config")
+                if "Blocked: the commit message carries" in text and "/mazer-verify-git-config" in text:
+                    self.assertIn("ask the user to run /mazer-verify-git-config", text)
 
 
 if __name__ == "__main__":

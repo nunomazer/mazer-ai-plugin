@@ -74,7 +74,7 @@ The plugin README describes the [complete onboarding](mazer/README.md#installati
 
 Up to version 1.2.3 the plugin was called `mazer-core` and lived in `plugins/mazer-core/`. Version 2.0.0 renames it to `mazer`, in `mazer/`.
 
-* **Claude Code:** run `claude plugin marketplace update mazer-ai-plugin`, then `claude plugin install mazer@mazer-ai-plugin`. The marketplace declares the rename, so Claude Code replaces `mazer-core@mazer-ai-plugin` with `mazer@mazer-ai-plugin` in your settings.
+* **Claude Code:** run `claude plugin marketplace update mazer-ai-plugin`, then `claude plugin install mazer@mazer-ai-plugin`. The marketplace declares the rename, so Claude Code replaces `mazer-core@mazer-ai-plugin` with `mazer@mazer-ai-plugin` in your settings. If you installed `mazer-core` with `--scope project`, run the install inside that project with `--scope project`; without it, the install goes to user scope and enables the plugin in every session.
 * **Antigravity:** run `git pull`, then `./tools/install-antigravity.sh --global` (or `--workspace <dir>`). The installer removes the old `mazer-core` link that points to this clone and creates the `mazer` one.
 * `/mazer-po` is now `/mazer-product-owner`. The other skill names did not change.
 
