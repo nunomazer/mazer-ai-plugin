@@ -2,9 +2,9 @@
 
 Claude Code and Antigravity (AGY / Gemini CLI) plugins by Ademir Mazer Junior.
 
-This repository is a **marketplace** with one plugin, `mazer-core`. It gives the assistant a consistent senior engineering conduct across workspaces: personas for requirements, implementation and code review, didactic explanations of changes, a language register for generated prose, a PHP comment discipline, and a git policy enforced by a hook.
+This repository is a **marketplace** with one plugin, `mazer`. It gives the assistant a consistent senior engineering conduct across workspaces: personas for requirements, implementation and code review, didactic explanations of changes, a language register for generated prose, a PHP comment discipline, and a git policy enforced by a hook.
 
-## What `mazer-core` provides
+## What `mazer` provides
 
 | Command | What it does |
 |---|---|
@@ -18,7 +18,7 @@ This repository is a **marketplace** with one plugin, `mazer-core`. It gives the
 
 Plus two skills that fire on their own (`git-discipline`, `writing-php-comments`), two read-only reviewer agents, and a `PreToolUse` hook that blocks `git push` and commit messages carrying AI-authorship marks.
 
-The full documentation — purpose, every command with examples, hook behaviour, configuration, a step-by-step tutorial, limitations and troubleshooting — is in [`plugins/mazer-core/README.md`](plugins/mazer-core/README.md).
+The full documentation — purpose, every command with examples, hook behaviour, configuration, a step-by-step tutorial, limitations and troubleshooting — is in [`mazer/README.md`](mazer/README.md).
 
 ## Installation
 
@@ -28,8 +28,8 @@ The full documentation — purpose, every command with examples, hook behaviour,
 # 1. Register the marketplace (once per machine)
 claude plugin marketplace add nunomazer/mazer-ai-plugin
 
-# 2. Install mazer-core (user scope, all sessions)
-claude plugin install mazer-core@mazer-ai-plugin
+# 2. Install mazer (user scope, all sessions)
+claude plugin install mazer@mazer-ai-plugin
 ```
 
 Add `--scope project` to install it for the current project only.
@@ -39,11 +39,11 @@ Add `--scope project` to install it for the current project only.
 Clone this repository and use the helper:
 
 ```bash
-# Install mazer-core globally (recommended)
+# Install mazer globally (recommended)
 ./tools/install-antigravity.sh --global
 
 # Or into one workspace
-./tools/install-antigravity.sh --workspace <dir> mazer-core
+./tools/install-antigravity.sh --workspace <dir>
 
 # List installed and available plugins
 ./tools/install-antigravity.sh --list
@@ -55,11 +55,11 @@ Clone this repository and use the helper:
 2. Restart Claude Code so the new settings and the hook take effect.
 3. Check that `jq` is installed; the hook depends on it.
 
-The plugin README describes the [complete onboarding](plugins/mazer-core/README.md#installation-and-onboarding), including the `CLAUDE.md` snippets for client workspaces and the `devops.json` used for Azure DevOps, Jira and Redmine.
+The plugin README describes the [complete onboarding](mazer/README.md#installation-and-onboarding), including the `CLAUDE.md` snippets for client workspaces and the `devops.json` used for Azure DevOps, Jira and Redmine.
 
 ## Updates
 
-* **Claude Code:** run `claude plugin marketplace update mazer-ai-plugin`, then `claude plugin update mazer-core@mazer-ai-plugin`. The new version applies to sessions opened afterwards.
+* **Claude Code:** run `claude plugin marketplace update mazer-ai-plugin`, then `claude plugin update mazer@mazer-ai-plugin`. The new version applies to sessions opened afterwards.
 * **Antigravity:** run `git pull` in this repository. The install is a symlink to the clone, so the update is immediate.
 
 ## Layout
@@ -74,8 +74,7 @@ mazer-ai-plugin/
 │   ├── install-antigravity.sh           <-- Antigravity install / uninstall / list
 │   ├── sync-personas-conduct.sh         <-- mirrors commands into skills, inlines shared blocks
 │   └── tests/
-└── plugins/
-    └── mazer-core/
+└── mazer/
         ├── .claude-plugin/plugin.json   <-- Claude Code manifest
         ├── plugin.json                  <-- Antigravity manifest
         ├── hooks/hooks.json             <-- Claude Code hooks
@@ -94,9 +93,9 @@ mazer-ai-plugin/
 
 - Read [`CLAUDE.md`](CLAUDE.md) (or [`GEMINI.md`](GEMINI.md)) first: it states the repository's conventions and hard rules.
 - After editing a command or a file in `personas/`, run `tools/sync-personas-conduct.sh`.
-- Run the tests listed in the plugin README's [Maintenance](plugins/mazer-core/README.md#tests) section.
+- Run the tests listed in the plugin README's [Maintenance](mazer/README.md#tests) section.
 - The repository is public. Before committing examples or documentation, run `tools/check-public-terms.sh`; no secret, client name, host, repository, workspace path or ticket key goes into the repository.
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE). The fonts bundled under `plugins/mazer-core/video/fonts/` keep their own licenses, in the `LICENSE-*.txt` files beside them.
+MIT. See [`LICENSE`](LICENSE). The fonts bundled under `mazer/video/fonts/` keep their own licenses, in the `LICENSE-*.txt` files beside them.

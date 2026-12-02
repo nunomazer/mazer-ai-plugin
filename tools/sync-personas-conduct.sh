@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Sync content between markers in the model-facing markdown of every plugin
-# (plugins/*/commands, plugins/*/agents, plugins/*/skills, at any depth).
+# Sync content between markers in the model-facing markdown of the plugin
+# (mazer/commands, mazer/agents, mazer/skills, at any depth).
 #
 # Markers are pairs of HTML comments declaring their own source file:
 #   <!-- NAME BEGIN — synced from <repo-relative-path>[; ...optional text] -->
@@ -38,22 +38,19 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PLUGINS="$REPO_ROOT/plugins"
+PLUGIN_DIR="$REPO_ROOT/mazer"
 
-[[ -d "$PLUGINS" ]] || { echo "Plugins dir not found: $PLUGINS" >&2; exit 1; }
+[[ -d "$PLUGIN_DIR" ]] || { echo "Plugin dir not found: $PLUGIN_DIR" >&2; exit 1; }
 
 updated=0; unchanged=0; skipped=0
 
 # Phase 1: Mirror commands to skills (so Antigravity can discover them natively)
-python3 - "$REPO_ROOT" <<'PY'
+python3 - "$REPO_ROOT" "$PLUGIN_DIR" <<'PY'
 import sys, re, pathlib
 
 repo_root = pathlib.Path(sys.argv[1])
-plugins_dir = repo_root / "plugins"
 
-for plugin in plugins_dir.iterdir():
-    if not plugin.is_dir():
-        continue
+for plugin in (pathlib.Path(sys.argv[2]),):
     commands_dir = plugin / "commands"
     if not commands_dir.is_dir():
         continue
@@ -154,7 +151,7 @@ PY
         11) echo "unchanged: $name"; unchanged=$((unchanged + 1)) ;;
         *)  echo "ERROR processing $name (exit $rc):" >&2; echo "$out" >&2; exit 2 ;;
     esac
-done < <(find "$PLUGINS" -type d \( -name commands -o -name agents -o -name skills \) \
+done < <(find "$PLUGIN_DIR" -type d \( -name commands -o -name agents -o -name skills \) \
              -exec find {} -type f -name '*.md' \; | sort)
 
 echo "---"

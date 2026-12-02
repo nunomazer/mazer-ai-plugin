@@ -1,10 +1,13 @@
 {
   "name": "mazer-ai-plugin",
-  "description": "Claude Code marketplace by Ademir Mazer Junior with the mazer-core plugin: engineering personas, code review, didactic explanations of changes and git discipline.",
+  "description": "Claude Code marketplace by Ademir Mazer Junior with the mazer plugin: engineering personas, code review, didactic explanations of changes and git discipline.",
   "owner": {
     "name": "Ademir Mazer Junior"
   },
   "plugins": [
-    { "name": "mazer-core", "source": "./plugins/mazer-core" }
-  ]
+    { "name": "mazer", "source": "./mazer" }
+  ],
+  "renames": {
+    "mazer-core": "mazer"
+  }
 }

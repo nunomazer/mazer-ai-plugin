@@ -4,7 +4,7 @@ This file is loaded by Claude Code when working **inside this repository** (deve
 
 ## What this repo is
 
-A **public Claude Code marketplace** with one plugin, `mazer-core` (under `plugins/mazer-core/`), installable per user or per workspace.
+A **public Claude Code marketplace** with one plugin, `mazer` (under `mazer/`), installable per user or per workspace.
 
 ## Mental Model: This Repo Builds Tools, Not Local Configs
 
@@ -63,7 +63,7 @@ Prefer the installed `plugin-dev:*` skills:
 - `plugin-dev:command-development` for commands
 - `plugin-dev:plugin-structure` for layout questions
 
-After changes, run the `plugin-dev:plugin-validator` agent on `mazer-core`.
+After changes, run the `plugin-dev:plugin-validator` agent on `mazer`.
 
 ## Hard rules
 

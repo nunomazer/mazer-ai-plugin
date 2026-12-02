@@ -4,7 +4,7 @@ This file is loaded by Antigravity (AGY / Gemini CLI) when working **inside this
 
 ## What this repo is
 
-A **public plugin repository** supporting both **Claude Code** and **Antigravity (AGY)**, with one plugin, `mazer-core` (under `plugins/mazer-core/`), installable per workspace or globally.
+A **public plugin repository** supporting both **Claude Code** and **Antigravity (AGY)**, with one plugin, `mazer` (under `mazer/`), installable per workspace or globally.
 
 ## Mental Model: This Repo Builds Tools, Not Local Configs
 
