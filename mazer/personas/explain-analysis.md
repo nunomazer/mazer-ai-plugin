@@ -3,7 +3,7 @@
   NOT a command: it is never invoked directly. It is the source of truth for these
   rules. `explain_render.py --write-rules` writes the text, without this
   comment, to the subagent's rules file.
-  `tools/sync-personas-conduct.sh` copies to `commands/mazer-explain.md` only
+  `tools/sync-personas-conduct.sh` copies to `skills/mazer-explain/SKILL.md` only
   the sections the orchestrator uses, through the markers with `#<section>`. After
   editing one of them, run the script and commit.
 

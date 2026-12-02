@@ -1,7 +1,7 @@
 <!--
   po-toolkit.md — analysis frameworks for the /mazer-po persona.
   NOT a command. It is the source of truth for the "PO toolkit", synced
-  at build time into commands that carry TOOLKIT markers.
+  at build time into skills that carry TOOLKIT markers.
   To propagate changes: edit here, run `tools/sync-personas-conduct.sh`, commit.
 -->
 

@@ -1,6 +1,8 @@
 ---
 name: mazer-verify-git-config
 description: Verify and optionally patch a Claude account's settings.json so that git push is denied, delegated commits are not blocked, and no AI-authorship attribution (Co-Authored-By, session link) reaches commit messages or PR bodies. Defaults to the active $CLAUDE_CONFIG_DIR; accepts an explicit config dir as argument.
+argument-hint: "[config-dir]"
+disable-model-invocation: true
 ---
 You are auditing a Claude account's `settings.json`. Follow these steps
 strictly, in order.

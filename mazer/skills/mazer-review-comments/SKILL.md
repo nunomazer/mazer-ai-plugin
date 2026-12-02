@@ -1,6 +1,9 @@
 ---
 name: mazer-review-comments
 description: Review PHP/Blade/Twig comments and DocBlocks against the marketplace's strict necessity bar
+argument-hint: "[file paths | 'diff' | scope description, e.g., 'docblocks in app/Services']"
+allowed-tools: ["Agent"]
+disable-model-invocation: true
 ---
 You are being asked to review PHP/Blade/Twig comment quality.
 

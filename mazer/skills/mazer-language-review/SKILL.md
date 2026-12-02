@@ -1,6 +1,9 @@
 ---
 name: mazer-language-review
 description: Audits the language register of a technical document against the rules of the mazer register and applies the corrections on confirmation
+argument-hint: "[file path | empty to review the last artifact of the session]"
+allowed-tools: ["Agent", "Read", "Edit", "Write", "AskUserQuestion"]
+disable-model-invocation: true
 ---
 <!-- LANGUAGE-REGISTER BEGIN — synced from mazer/personas/_language-register.md; run tools/sync-personas-conduct.sh after editing the source -->
 

@@ -8,7 +8,6 @@ import unittest
 from pathlib import Path
 
 PLUGIN_DIR = Path(__file__).resolve().parent.parent
-COMMANDS_DIR = PLUGIN_DIR / "commands"
 SKILLS_DIR = PLUGIN_DIR / "skills"
 PERSONAS_DIR = PLUGIN_DIR / "personas"
 RENDERER = PLUGIN_DIR / "scripts" / "explain_render.py"
@@ -32,10 +31,6 @@ BASE_MARKERS = {
     "LANGUAGE-REGISTER": "_language-register.md",
     "GIT-POLICY": "_git-policy.md",
 }
-
-
-def command_text(name):
-    return (COMMANDS_DIR / f"{name}.md").read_text(encoding="utf-8")
 
 
 def skill_text(name):
@@ -107,14 +102,14 @@ class TestDocumentFolder(unittest.TestCase):
         self.assertEqual(option["default"], "")
 
     def test_command_and_skill_use_option_and_document_dir(self):
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             self.assertIn("${user_config.explain_output_dir}", text)
             self.assertIn("--document-dir", text)
             self.assertIn('--out "<document-dir>/explain-<target>.html"', text)
             self.assertNotIn("explain-<target>.confluence.html", text)
 
     def test_user_config_reference_stays_out_of_bash_blocks(self):
-        for block in re.findall(r"```bash\n(.*?)```", command_text("mazer-explain"), re.DOTALL):
+        for block in re.findall(r"```bash\n(.*?)```", skill_text("mazer-explain"), re.DOTALL):
             self.assertNotIn("user_config", block)
 
     def test_no_tmp_default_in_orchestration(self):
@@ -122,20 +117,13 @@ class TestDocumentFolder(unittest.TestCase):
 
 
 class TestExplainSkills(unittest.TestCase):
-    def test_commands_and_mirrored_skills_exist(self):
+    def test_skills_exist(self):
         for name in FAMILY:
-            self.assertTrue((COMMANDS_DIR / f"{name}.md").is_file(), name)
             self.assertTrue((SKILLS_DIR / name / "SKILL.md").is_file(), name)
-
-    def test_skills_mirror_the_command_bodies(self):
-        for name in FAMILY:
-            command_body = command_text(name).split("---\n", 2)[2].strip()
-            skill_body = skill_text(name).split("---\n", 2)[2].strip()
-            self.assertEqual(command_body, skill_body, name)
 
     def test_frontmatter_has_one_line_description_and_hint_without_allowed_tools(self):
         for name in FAMILY:
-            front = frontmatter(command_text(name))
+            front = frontmatter(skill_text(name))
             self.assertRegex(front, r"(?m)^description: \S.+$", name)
             self.assertRegex(front, r"(?m)^argument-hint: \S.+$", name)
             self.assertNotIn("allowed-tools", front, name)
@@ -145,7 +133,7 @@ class TestExplainSkills(unittest.TestCase):
                 self.assertRegex(description, r"^'[^']*'$", f"{name}: dois-pontos exige aspas no YAML")
 
     def test_entry_skill_inlines_only_the_sections_the_orchestrator_uses(self):
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             for name, (source, _, heading) in SECTION_MARKERS.items():
                 body = re.search(rf"<!-- {name} BEGIN [^>]*-->\n\n(.*?)\n\n<!-- {name} END -->", text, re.DOTALL)
                 self.assertIsNotNone(body, name)
@@ -156,7 +144,7 @@ class TestExplainSkills(unittest.TestCase):
                 self.assertNotIn(f"synced from mazer/personas/{source.name};", text, source.name)
 
     def test_entry_skill_declares_every_marker_with_its_source(self):
-        text = command_text("mazer-explain")
+        text = skill_text("mazer-explain")
         markers = {name: source for name, source in BASE_MARKERS.items()}
         markers.update({name: f"{source}#{anchor}" for name, (source, anchor, _) in SECTION_MARKERS.items()})
         for name, source in markers.items():
@@ -199,22 +187,21 @@ class TestExplainSkills(unittest.TestCase):
         self.assertRegex(text, r"ado\.py\S* workitem .*--comments")
 
     def test_family_is_the_single_command_and_explain_diff_was_absorbed(self):
-        family_files = sorted(path.name for path in COMMANDS_DIR.glob("mazer-explain*.md"))
-        self.assertEqual(family_files, ["mazer-explain.md"])
+        family_files = sorted(path.name for path in SKILLS_DIR.glob("mazer-explain*"))
+        self.assertEqual(family_files, ["mazer-explain"])
         self.assertFalse((PLUGIN_DIR / "scripts" / "explain_diff.py").exists())
         for retired in ("mazer-explain-texto", "mazer-explain-quiz", "mazer-explain-diff"):
-            self.assertFalse((COMMANDS_DIR / f"{retired}.md").exists(), retired)
             self.assertFalse((SKILLS_DIR / retired).exists(), retired)
 
     def test_description_covers_diff_and_code_change_requests(self):
-        explain = re.search(r"(?m)^description: (.+)$", frontmatter(command_text("mazer-explain"))).group(1)
+        explain = re.search(r"(?m)^description: (.+)$", frontmatter(skill_text("mazer-explain"))).group(1)
         for word in ("PR", "branch", "diff", "code change", "spec", "plan", "ticket", "triage"):
             self.assertIn(word, explain, word)
         self.assertNotIn("mazer-explain-diff", explain)
 
     def test_destination_excludes_confluence_and_a_request_gets_the_notice(self):
         text = orchestration_text()
-        self.assertIn("--destination=html|artifact]", command_text("mazer-explain"))
+        self.assertIn("--destination=html|artifact]", skill_text("mazer-explain"))
         self.assertIn("| `--destination` | `html`, `artifact` | Triage step 7 |", text)
         triage_table = self.section("Step 7 — Destination").split("**Confluence.**")[0]
         self.assertNotIn("| Confluence |", triage_table)
@@ -247,7 +234,7 @@ class TestExplainSkills(unittest.TestCase):
         self.assertIn("`one_line` of the `.artifact.json`", section)
 
     def test_argument_hint_lists_the_range_form_and_ref_corrections_pass_the_ref_rule(self):
-        hint = frontmatter(command_text("mazer-explain")).split("argument-hint:")[1]
+        hint = frontmatter(skill_text("mazer-explain")).split("argument-hint:")[1]
         self.assertIn("<a>..<b>", hint.splitlines()[0])
         self.assertIn('A ref corrected by the user, in any repository, goes through the "Ref names" rule', orchestration_text())
 
@@ -316,7 +303,7 @@ class TestExplainSkills(unittest.TestCase):
         self.assertNotRegex(line, "quando a branch atual|when the current branch")
 
     def test_restricted_reading_placeholder_in_both_prompts_and_defined(self):
-        for text in (orchestration_text(), command_text("mazer-explain")):
+        for text in (orchestration_text(), skill_text("mazer-explain")):
             self.assertEqual(text.count("- Restricted to the analyzed ref: {{RESTRICTED_READING}}"), 2)
             self.assertEqual(text.count("- Base: {{BASE}}\n- Restricted"), 2)
             line = next(l for l in text.splitlines() if l.startswith("- `{{RESTRICTED_READING}}`"))
@@ -887,7 +874,7 @@ class TestExplainSkills(unittest.TestCase):
         self.assertIn("in plain language, with no class, method or file name", rules)
 
     def test_new_reader_round_opens_for_jargon_and_project_names_and_must_not_grow(self):
-        command = (COMMANDS_DIR / "mazer-explain.md").read_text(encoding="utf-8")
+        command = (SKILLS_DIR / "mazer-explain" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("jargon or a project proper name without explanation", command)
         self.assertIn("Jumps, alone, do not open a round. Other unknown terms, for the other audiences, do not either.", command)
         self.assertNotRegex(command, "Termo não explicado também abre rodada|An unexplained term also opens a round")
@@ -919,7 +906,7 @@ class TestExplainSkills(unittest.TestCase):
         )
         for stale, stale_english in stale_pairs:
             self.assertNotIn(stale_english, analysis, stale_english)
-            self.assertNotIn(stale, (COMMANDS_DIR / "mazer-explain.md").read_text(encoding="utf-8"), stale)
+            self.assertNotIn(stale, (SKILLS_DIR / "mazer-explain" / "SKILL.md").read_text(encoding="utf-8"), stale)
 
     def test_reader_prompt_has_six_sections_and_other_terms_do_not_open_a_round(self):
         analysis = (PERSONAS_DIR / "explain-analysis.md").read_text(encoding="utf-8")
@@ -931,7 +918,7 @@ class TestExplainSkills(unittest.TestCase):
             self.assertIn(f"{number}. {title}", prompt)
         self.assertIn("dispensable wording", prompt)
         self.assertNotIn("7. ", prompt)
-        command = (COMMANDS_DIR / "mazer-explain.md").read_text(encoding="utf-8")
+        command = (SKILLS_DIR / "mazer-explain" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Other unknown terms", command)
         self.assertIn("are handled only when they fit without making the document longer", command)
         self.assertNotRegex(command, "acompanham os demais achados|go along with the other findings")
@@ -974,7 +961,7 @@ class TestExplainSkills(unittest.TestCase):
     def test_no_surface_keeps_the_old_question_count_placeholder(self):
         for name in FAMILY:
             self.assertNotIn("QUANTIDADE_PERGUNTAS", skill_text(name), name)
-            self.assertNotIn("QUANTIDADE_PERGUNTAS", command_text(name), name)
+            self.assertNotIn("QUANTIDADE_PERGUNTAS", skill_text(name), name)
         text = orchestration_text()
         self.assertIn("{{INITIAL_QUESTIONS}}", text)
         self.assertIn("{{FINAL_QUESTIONS}}", text)
@@ -1201,7 +1188,7 @@ class TestExplainSkills(unittest.TestCase):
         self.assertIn("prohibit suspense", arc)
 
     def test_the_cut_request_orders_the_steps_and_protects_the_path(self):
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             self.assertIn("in this order: remove the detour, the extra example and the repetition outside the key-idea sentence; then move to a reference chapter", text)
             self.assertIn("A step of the arc's path to the insight, a key decision and a marked concept never go to reference", text)
             self.assertIn("the moved text keeps the verifiable claims of the source", text)
@@ -1211,7 +1198,7 @@ class TestExplainSkills(unittest.TestCase):
         self.assertIn("text of the non-reference chapters", rules)
         analysis = (PERSONAS_DIR / "explain-analysis.md").read_text(encoding="utf-8")
         self.assertIn("It does not contain a step of the arc's path to `analysis.insight`, the key decision or a marked concept", analysis)
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             self.assertIn("`reference_minutes`", text)
             self.assertIn("with a warning when `reference_minutes` is greater than `reading_minutes`", text)
 
@@ -1332,7 +1319,7 @@ class TestExplainSkills(unittest.TestCase):
         self.assertIn("additional format", triage)
         self.assertIn("simulating input states", triage)
         self.assertIn("interaction is `interactive`", triage)
-        self.assertIn("|interactive|", frontmatter(command_text("mazer-explain")).split("argument-hint:")[1])
+        self.assertIn("|interactive|", frontmatter(skill_text("mazer-explain")).split("argument-hint:")[1])
         self.assertIn("EXPLAIN-FORMAT-INTERACTIVE` with `interactive`", self.section("Stage 5 — Generation"))
         self.assertIn("`interactive`", self.section("Arguments"))
 
@@ -1393,7 +1380,7 @@ class TestExplainSkills(unittest.TestCase):
 
     def test_argument_hints_list_diagram(self):
         for name in FAMILY:
-            self.assertIn("diagram", frontmatter(command_text(name)).split("argument-hint:")[1], name)
+            self.assertIn("diagram", frontmatter(skill_text(name)).split("argument-hint:")[1], name)
 
     def test_audience_rule_is_in_the_analysis_rules(self):
         analysis = (PERSONAS_DIR / "explain-analysis.md").read_text(encoding="utf-8")
@@ -1597,13 +1584,13 @@ class TestExplainSkills(unittest.TestCase):
         self.assertNotIn("Pontos para verificar", plain)
 
     def test_the_delivery_reports_points_minutes_and_says_the_agreed_duration_does_not_count_them(self):
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             delivery = text.split("## Stage 9 — Delivery")[1].split("\n## ")[0]
             self.assertIn("`points_minutes` when the document has points, saying that the agreed duration does not count them", delivery)
             self.assertIn("`points_minutes`, the same calculation for the text of `points`, which the combined duration does not count", text)
 
     def test_reader_count_is_not_a_measure_of_improvement(self):
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             self.assertIn("The number of excerpts flagged does not measure improvement", text)
             self.assertIn("made by human reading", text)
 
@@ -1618,7 +1605,7 @@ class TestExplainSkills(unittest.TestCase):
         rules = (PERSONAS_DIR / "explain-verification.md").read_text(encoding="utf-8")
         material = rules.split("**`[material]`:**")[1].split("**`[minor]`:**")[0]
         self.assertIn("a question whose answer is not in the `plain` or the `body` of the chapter that contains it", material)
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             self.assertIn("The question of a chapter moved to reference is rewritten against a chapter that remains, or the number is reduced, and the reduction goes in the status line", text)
 
     def test_one_rule_governs_closing_items_and_inference(self):
@@ -1687,14 +1674,14 @@ class TestWalkthroughRules(unittest.TestCase):
         rules = self.diagram()
         self.assertIn("at least 3 participants", rules)
         self.assertIn("The exception is the walkthrough", rules)
-        for surface in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for surface in (skill_text("mazer-explain"),):
             self.assertIn("nor a process of 3 or more states for the walkthrough", surface)
 
     def test_the_interaction_no_longer_walks_a_flow_step_by_step(self):
         interactive = (PERSONAS_DIR / "explain-format-interactive.md").read_text(encoding="utf-8")
-        for text in (interactive, command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (interactive, skill_text("mazer-explain"),):
             self.assertNotIn("walk a flow step by step", text)
-        for surface in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for surface in (skill_text("mazer-explain"),):
             self.assertIn("A linear sequence of states uses the `walkthrough` figure", surface)
 
     def test_the_verifier_redoes_each_transition_with_a_self_contained_definition(self):
@@ -2197,7 +2184,7 @@ class TestPhase5aReviewFixes(unittest.TestCase):
             reader,
         )
         self.assertIn('python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/explain_render.py" --reader-text', reader)
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             self.assertNotIn('.reader.txt" <<\'PY\'', text)
             self.assertNotIn("Interação: {interaction['title']}", text)
         self.assertFalse([script for script in embedded_scripts() if "chapter['body']" in script or "Pontos para verificar" in script])
@@ -2536,7 +2523,7 @@ class TestVideoRules(unittest.TestCase):
         self.assertIn("No findings.", report)
 
     def test_command_names_the_video_rules_without_inlining_them(self):
-        text = command_text("mazer-explain")
+        text = skill_text("mazer-explain")
         for heading in ("## Vídeo: roteiro", "## Vídeo: verificação do roteiro", "## Video: script", "## Video: verification of the script"):
             self.assertNotIn(heading, text, heading)
         self.assertIn("## Video: script", delivered_rules("video"))
@@ -2610,7 +2597,7 @@ class TestVideoFlow(unittest.TestCase):
         self.assertIn("after Stage 9, the user asks for the publication", self.section("Destination changed at delivery"))
 
     def test_the_arguments_take_video_and_its_duration(self):
-        hint = re.search(r"(?m)^argument-hint: (.+)$", frontmatter(command_text("mazer-explain"))).group(1)
+        hint = re.search(r"(?m)^argument-hint: (.+)$", frontmatter(skill_text("mazer-explain"))).group(1)
         self.assertIn("[--format=text|quiz|diagram|interactive|video]", hint)
         self.assertIn("[--video-minutes=<1-6>]", hint)
         self.assertIn("document folder or JSON", hint)
@@ -2722,7 +2709,7 @@ class TestVideoFlow(unittest.TestCase):
         self.assertIn("With an exit other than 0 and 2, show the error and treat the environment as unavailable", check)
 
     def test_the_description_triggers_on_video_requests_and_excludes_review_and_quick_questions(self):
-        for text in (command_text("mazer-explain"), skill_text("mazer-explain")):
+        for text in (skill_text("mazer-explain"),):
             description = re.search(r"(?m)^description: (.+)$", frontmatter(text)).group(1)
             for fragment in (
                 "a study document (text, diagrams, quiz, interaction) or a local narrated video",
@@ -2738,7 +2725,7 @@ class TestVideoFlow(unittest.TestCase):
                 "nor for a quick question about a code excerpt",
             ):
                 self.assertIn(fragment, description, fragment)
-        hint = re.search(r"(?m)^argument-hint: (.+)$", frontmatter(command_text("mazer-explain"))).group(1)
+        hint = re.search(r"(?m)^argument-hint: (.+)$", frontmatter(skill_text("mazer-explain"))).group(1)
         self.assertIn("|video]", hint)
 
     def test_the_video_stage_opens_with_the_execution_order(self):
@@ -3153,7 +3140,7 @@ class TestExpertAudience(unittest.TestCase):
         return next(line for line in text.splitlines() if line.startswith(start))
 
     def test_the_level_is_an_argument_and_natural_language(self):
-        hint = re.search(r"(?m)^argument-hint: (.+)$", frontmatter(command_text("mazer-explain"))).group(1)
+        hint = re.search(r"(?m)^argument-hint: (.+)$", frontmatter(skill_text("mazer-explain"))).group(1)
         self.assertIn("[--audience=technical|expert|mixed|non_technical]", hint)
         row = self.line(self.section("Arguments"), "| `--audience`")
         for fragment in ("`expert`", '"direto"', '"já conheço o contexto"', '"só o fluxo"', '"técnico com contexto"', 'The "For whom" question'):

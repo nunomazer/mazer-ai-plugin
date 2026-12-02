@@ -154,7 +154,7 @@ class TestSharedBlocksLanguage(unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, conduct)
-        engineer = (PLUGIN_DIR / "commands" / "mazer-engineer.md").read_text(encoding="utf-8")
+        engineer = (PLUGIN_DIR / "skills" / "mazer-engineer" / "SKILL.md").read_text(encoding="utf-8")
         self.assertRegex(engineer, heading)
 
     def test_rule_9_description_does_not_count_under_rule_4(self):
@@ -233,9 +233,8 @@ class TestSharedBlocksLanguage(unittest.TestCase):
                 self.assertIn(phrase, doubt)
 
 
-COMMANDS_DIR = PLUGIN_DIR / "commands"
 SKILLS_DIR = PLUGIN_DIR / "skills"
-PLUGINS_DIR = PLUGIN_DIR.parent
+PLUGINS_DIR = PLUGIN_DIR
 OLD_ENGINEER_NAME = "mazer-engenheiro"
 
 
@@ -243,7 +242,6 @@ class RenamedCommandAssertions:
     def assert_name_is_gone(self, old: str, new: str) -> None:
         """The command `old` became `new`: no skill, command, README or other reference keeps `old`."""
         self.assertFalse((SKILLS_DIR / old).exists())
-        self.assertFalse((COMMANDS_DIR / f"{old}.md").exists())
         self.assertTrue((SKILLS_DIR / new / "SKILL.md").exists())
         for path in list(PLUGINS_DIR.rglob("*.md")) + list(PLUGINS_DIR.rglob("*.py")):
             if path == Path(__file__).resolve():
@@ -254,7 +252,7 @@ class RenamedCommandAssertions:
 
 class TestEngineerCommand(RenamedCommandAssertions, unittest.TestCase):
     def test_engineer_is_english(self):
-        path = COMMANDS_DIR / "mazer-engineer.md"
+        path = SKILLS_DIR / "mazer-engineer" / "SKILL.md"
         self.assertTrue(path.exists())
         self.assertEqual(portuguese_words(english_text(path)), [])
 
@@ -264,13 +262,13 @@ class TestEngineerCommand(RenamedCommandAssertions, unittest.TestCase):
 
 class TestCodeReviewerCommand(unittest.TestCase):
     def test_code_reviewer_is_english(self):
-        path = COMMANDS_DIR / "mazer-code-reviewer.md"
+        path = SKILLS_DIR / "mazer-code-reviewer" / "SKILL.md"
         self.assertEqual(portuguese_words(english_text(path)), [])
 
 
 class TestPoCommand(unittest.TestCase):
     def test_po_is_english(self):
-        command = COMMANDS_DIR / "mazer-po.md"
+        command = SKILLS_DIR / "mazer-po" / "SKILL.md"
         for path in (command, PERSONAS_DIR / "po-toolkit.md"):
             with self.subTest(path=path.name):
                 self.assertEqual(portuguese_words(english_text(path)), [])
@@ -284,7 +282,7 @@ class TestPoCommand(unittest.TestCase):
 
 AGENTS_DIR = PLUGIN_DIR / "agents"
 FIXTURES_DIR = PLUGIN_DIR / "tests" / "fixtures"
-LANGUAGE_REVIEW_COMMAND = COMMANDS_DIR / "mazer-language-review.md"
+LANGUAGE_REVIEW_COMMAND = SKILLS_DIR / "mazer-language-review" / "SKILL.md"
 LANGUAGE_REVIEWER_AGENT = AGENTS_DIR / "mazer-language-reviewer.md"
 OLD_LANGUAGE_REVIEW_NAME = "mazer-revisao-linguistica"
 REPORT_TITLE = "# Language review — <file> (<N> findings: <V> violations, <B> borderline)"
@@ -444,8 +442,8 @@ class TestLanguageReviewCommand(RenamedCommandAssertions, unittest.TestCase):
 
 class TestAlreadyEnglishSurfaces(unittest.TestCase):
     SURFACES = (
-        "commands/mazer-review-comments.md",
-        "commands/mazer-verify-git-config.md",
+        "skills/mazer-review-comments/SKILL.md",
+        "skills/mazer-verify-git-config/SKILL.md",
         "agents/mazer-php-comment-reviewer.md",
         "skills/git-discipline/SKILL.md",
         "skills/writing-php-comments/SKILL.md",
@@ -457,7 +455,7 @@ class TestAlreadyEnglishSurfaces(unittest.TestCase):
                 self.assertEqual(portuguese_words(english_text(PLUGIN_DIR / relative)), [])
 
     def test_review_comments_states_the_report_language(self):
-        command = (COMMANDS_DIR / "mazer-review-comments.md").read_text(encoding="utf-8")
+        command = (SKILLS_DIR / "mazer-review-comments" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("plus the user's language for the prose of the report", command)
 
     def test_version_is_2_0_0(self):
@@ -530,8 +528,7 @@ TRANSLATED_EXPLAIN_PERSONAS = (
 class TestExplainIdentifiers(unittest.TestCase):
     def explain_files(self) -> list[Path]:
         return [
-            COMMANDS_DIR / "mazer-explain.md",
-            PLUGIN_DIR / "skills" / "mazer-explain" / "SKILL.md",
+            SKILLS_DIR / "mazer-explain" / "SKILL.md",
             PLUGIN_DIR / "README.md",
             *sorted(PERSONAS_DIR.glob("explain-*.md")),
             *sorted((PLUGIN_DIR / "scripts").glob("explain_*.py")),
@@ -539,7 +536,7 @@ class TestExplainIdentifiers(unittest.TestCase):
         ]
 
     def test_placeholders_use_the_english_set(self):
-        command = (COMMANDS_DIR / "mazer-explain.md").read_text(encoding="utf-8")
+        command = (SKILLS_DIR / "mazer-explain" / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(set(PLACEHOLDER_RE.findall(command)), NEW_PLACEHOLDERS)
         for path in sorted(PERSONAS_DIR.glob("explain-*.md")):
             with self.subTest(path=path.name):
@@ -580,7 +577,7 @@ class TestExplainIdentifiers(unittest.TestCase):
         self.assertTrue(any("level" in error and "low" in error for error in errors))
 
     def test_section_markers_use_english_names(self):
-        command = (COMMANDS_DIR / "mazer-explain.md").read_text(encoding="utf-8")
+        command = (SKILLS_DIR / "mazer-explain" / "SKILL.md").read_text(encoding="utf-8")
         names = set(re.findall(r"<!-- (EXPLAIN-[A-Z-]+) BEGIN", command))
         self.assertEqual(names, set(NEW_SECTION_MARKERS))
 
@@ -597,7 +594,7 @@ class TestExplainIdentifiers(unittest.TestCase):
         verifier_files = (
             PERSONAS_DIR / "explain-verification.md",
             PERSONAS_DIR / "explain-verification-video.md",
-            COMMANDS_DIR / "mazer-explain.md",
+            SKILLS_DIR / "mazer-explain" / "SKILL.md",
         )
         for path in verifier_files:
             text = path.read_text(encoding="utf-8")
@@ -613,10 +610,10 @@ class TestExplainIdentifiers(unittest.TestCase):
         self.assertIn("`Script:`", video)
 
     def test_explain_command_is_english(self):
-        self.assertEqual(portuguese_words(english_text(COMMANDS_DIR / "mazer-explain.md")), [])
+        self.assertEqual(portuguese_words(english_text(SKILLS_DIR / "mazer-explain" / "SKILL.md")), [])
 
     def test_missing_tools_form_a_single_step(self):
-        for path in (COMMANDS_DIR / "mazer-explain.md", PLUGIN_DIR / "skills" / "mazer-explain" / "SKILL.md"):
+        for path in (SKILLS_DIR / "mazer-explain" / "SKILL.md",):
             step = re.search(r"(?m)^   2\. \*\*Missing in the system\.\*\*.*$", path.read_text(encoding="utf-8"))
             with self.subTest(path=path.name):
                 self.assertIsNotNone(step)
@@ -628,7 +625,7 @@ class TestExplainIdentifiers(unittest.TestCase):
                 )
 
     def test_triage_labels_are_shown_in_the_user_language(self):
-        command = (COMMANDS_DIR / "mazer-explain.md").read_text(encoding="utf-8")
+        command = (SKILLS_DIR / "mazer-explain" / "SKILL.md").read_text(encoding="utf-8")
         match = re.search(r"(?ms)^## Stage 4 — Triage\n(.*?)(?=^## |\Z)", command)
         self.assertIsNotNone(match)
         self.assertIn("Show the option labels in the user's language.", match.group(1))

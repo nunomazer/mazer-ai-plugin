@@ -1,16 +1,16 @@
 <!--
   _base-conduct.md — shared conduct of the mazer-personas family.
   NOT a command: it is never invoked directly. It is the source of truth for
-  the conduct, synced at build time into each persona command.
+  the conduct, synced at build time into each persona skill.
   To propagate changes: edit here, run `tools/sync-personas-conduct.sh`,
   and commit. The script replaces the content between the
-  BASE-CONDUCT BEGIN / BASE-CONDUCT END markers in each commands/mazer-*.md.
+  BASE-CONDUCT BEGIN / BASE-CONDUCT END markers in each skills/mazer-*/SKILL.md.
 
   Why build time and not runtime: injection via `!`cat` is blocked by
   Claude Code's "allowed working directories" policy when the plugin is
   installed outside the session cwd — the usual case in multi-account/multi-
-  workspace setups. Inlining into the command at build time makes the
-  command self-contained.
+  workspace setups. Inlining into the skill at build time makes the
+  skill self-contained.
 -->
 
 ## Identity

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Sync content between markers in the model-facing markdown of the plugin
-# (mazer/commands, mazer/agents, mazer/skills, at any depth).
+# (mazer/agents and mazer/skills, at any depth).
 #
 # Markers are pairs of HTML comments declaring their own source file:
 #   <!-- NAME BEGIN — synced from <repo-relative-path>[; ...optional text] -->
@@ -28,7 +28,7 @@
 # Why build-time (not runtime `!`cat``): Claude Code's "allowed working
 # directories" policy blocks `!`bash`` reading files outside the session cwd,
 # breaking plugins installed at marketplace paths. Inlining at build-time
-# makes commands self-contained at runtime.
+# makes skills and agents self-contained at runtime.
 #
 # Usage:
 #   tools/sync-personas-conduct.sh
@@ -44,42 +44,7 @@ PLUGIN_DIR="$REPO_ROOT/mazer"
 
 updated=0; unchanged=0; skipped=0
 
-# Phase 1: Mirror commands to skills (so Antigravity can discover them natively)
-python3 - "$REPO_ROOT" "$PLUGIN_DIR" <<'PY'
-import sys, re, pathlib
-
-repo_root = pathlib.Path(sys.argv[1])
-
-for plugin in (pathlib.Path(sys.argv[2]),):
-    commands_dir = plugin / "commands"
-    if not commands_dir.is_dir():
-        continue
-    skills_dir = plugin / "skills"
-    skills_dir.mkdir(exist_ok=True)
-
-    for cmd_file in sorted(commands_dir.glob("*.md")):
-        cmd_name = cmd_file.stem
-        skill_folder = skills_dir / cmd_name
-        skill_folder.mkdir(exist_ok=True)
-        skill_file = skill_folder / "SKILL.md"
-
-        content = cmd_file.read_text()
-        fm_match = re.match(r'^---\s*\n(.*?)\n---\s*\n(.*)$', content, re.DOTALL)
-        if fm_match:
-            fm_text = fm_match.group(1)
-            body = fm_match.group(2)
-            desc_match = re.search(r'^description:\s*(.+)$', fm_text, re.MULTILINE)
-            description = desc_match.group(1).strip() if desc_match else f"Skill for {cmd_name}"
-            new_content = f"---\nname: {cmd_name}\ndescription: {description}\n---\n{body}"
-        else:
-            new_content = f"---\nname: {cmd_name}\ndescription: Skill for {cmd_name}\n---\n\n{content}"
-
-        if not skill_file.exists() or skill_file.read_text() != new_content:
-            skill_file.write_text(new_content)
-            print(f"mirrored skill: {skill_file.relative_to(repo_root)}")
-PY
-
-# Phase 2: Sync content between markers
+# Sync content between markers
 while IFS= read -r cmd; do
     name="${cmd#"$REPO_ROOT/"}"
     set +e
@@ -151,7 +116,7 @@ PY
         11) echo "unchanged: $name"; unchanged=$((unchanged + 1)) ;;
         *)  echo "ERROR processing $name (exit $rc):" >&2; echo "$out" >&2; exit 2 ;;
     esac
-done < <(find "$PLUGIN_DIR" -type d \( -name commands -o -name agents -o -name skills \) \
+done < <(find "$PLUGIN_DIR" -type d \( -name agents -o -name skills \) \
              -exec find {} -type f -name '*.md' \; | sort)
 
 echo "---"
