@@ -221,11 +221,6 @@ A short table: finding, rule with its short name, applied or not, and the reason
   GIT-POLICY BEGIN / GIT-POLICY END markers.
   To propagate changes: edit here, run `tools/sync-personas-conduct.sh`,
   and commit.
-
-  History: until 2026-09-19 the policy was "git is user-only", with a
-  mechanical block by a hook and a per-session release via /mazer-allow-git.
-  A redesign on that date replaced it. The hook remained only as a commit
-  message validator.
 -->
 
 **Git.** You do not run `git add`, `git commit` or `git push` without an

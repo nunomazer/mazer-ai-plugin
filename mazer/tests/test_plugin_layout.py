@@ -128,6 +128,11 @@ class TestPluginLayout(unittest.TestCase):
                 keys = [key for key in frontmatter_fields(skill) if key in FIELD_ORDER]
                 self.assertEqual(keys, sorted(keys, key=FIELD_ORDER.index))
 
+    def test_no_reference_to_removed_allow_git_command(self):
+        for path in model_facing_files():
+            with self.subTest(path=str(path.relative_to(PLUGIN_DIR))):
+                self.assertNotIn("mazer-allow-git", path.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
