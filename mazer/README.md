@@ -79,6 +79,8 @@ Each one is a skill in `skills/<name>/SKILL.md`, read by both Claude Code and An
 
 `/mazer-language-review` and `/mazer-review-comments` dispatch these agents. Claude can also dispatch them on its own, from their description.
 
+Claude Code and Antigravity read the agents from different folders, because their formats differ. Claude Code reads `claude-agents/`, listed under `agents` in `.claude-plugin/plugin.json`; for that reason `claude plugin list` and `/plugin` note that the default `agents/` folder is ignored. Antigravity reads `agents/`, which `tools/sync-personas-conduct.sh` generates from `claude-agents/`: the same text, with Antigravity's tool names (`read_file` for Read, Grep and Glob; `run_command` and `manage_task` for Bash), `mainAgent: false`, `subagent: true` and no `model`, so in Antigravity the agent runs on the model of the session that dispatches it.
+
 ### Hooks
 
 | Harness | Event | Matcher | Script | Effect |
@@ -685,7 +687,7 @@ Three components keep PHP, Blade and Twig code free of comments that add nothing
 | Component | Kind | Role |
 |---|---|---|
 | `skills/writing-php-comments` | Skill | Guides Claude while it writes PHP, Blade or Twig |
-| `agents/mazer-php-comment-reviewer.md` | Agent | Read-only audit of existing comments and DocBlocks |
+| `claude-agents/mazer-php-comment-reviewer.md` | Agent | Read-only audit of existing comments and DocBlocks |
 | `skills/mazer-review-comments` | Skill you invoke | Entry point that dispatches the agent and prints its report |
 
 ### The rule (`writing-php-comments`)
@@ -1088,7 +1090,7 @@ The persona skills, the reporting agents and `git-discipline` inline shared cont
 | Source | Marker | Injected into |
 |---|---|---|
 | `personas/_base-conduct.md` | `BASE-CONDUCT` | the 4 skills that load personas (`mazer-engineer`, `mazer-code-reviewer`, `mazer-product-owner`, `mazer-explain`) |
-| `personas/_language-register.md` | `LANGUAGE-REGISTER` | the same 4 skills, `skills/mazer-language-review/SKILL.md`, `agents/mazer-language-reviewer.md`, `agents/mazer-php-comment-reviewer.md` — 7 files |
+| `personas/_language-register.md` | `LANGUAGE-REGISTER` | the same 4 skills, `skills/mazer-language-review/SKILL.md`, `claude-agents/mazer-language-reviewer.md`, `claude-agents/mazer-php-comment-reviewer.md` — 7 files |
 | `personas/product-owner-toolkit.md` | `TOOLKIT` | `skills/mazer-product-owner/SKILL.md` |
 | `personas/explain-analysis.md`, sections `#language`, `#complexity`, `#fresh-reader-review` | `EXPLAIN-ANALYSIS-LANGUAGE`, `EXPLAIN-ANALYSIS-COMPLEXITY`, `EXPLAIN-ANALYSIS-FRESH-READER` | `skills/mazer-explain/SKILL.md` |
 | `personas/explain-format-text.md`, section `#document-length` | `EXPLAIN-FORMAT-TEXT-LENGTH` | `skills/mazer-explain/SKILL.md` |
@@ -1104,7 +1106,9 @@ After editing any source, run the sync script and commit:
 tools/sync-personas-conduct.sh
 ```
 
-The script processes every `<!-- NAME BEGIN — synced from <path> -->` … `<!-- NAME END -->` marker pair in the markdown under `mazer/agents/` and `mazer/skills/`, replacing the content between markers with the source file's content. A path ending in `#<anchor>` copies one section only: the heading whose slug is the anchor (lowercase, accents dropped, other characters as `-`), down to the next heading of the same or a higher level. Exactly one heading must match, or the script stops with an error. Re-running with no source change is a no-op. READMEs and `docs/` are outside the scan on purpose: they document the marker syntax with placeholder paths that would not resolve.
+The script processes every `<!-- NAME BEGIN — synced from <path> -->` … `<!-- NAME END -->` marker pair in the markdown under `mazer/claude-agents/` and `mazer/skills/`, replacing the content between markers with the source file's content. A path ending in `#<anchor>` copies one section only: the heading whose slug is the anchor (lowercase, accents dropped, other characters as `-`), down to the next heading of the same or a higher level. Exactly one heading must match, or the script stops with an error. Re-running with no source change is a no-op. READMEs and `docs/` are outside the scan on purpose: they document the marker syntax with placeholder paths that would not resolve.
+
+Then it writes each `mazer/agents/<name>.md` from `mazer/claude-agents/<name>.md`, in the Antigravity format described under [Agents](#agents). A Claude Code tool with no Antigravity equivalent in the script's table stops it with an error, because Antigravity documents that an unknown tool name can hang the subagent. Edit `claude-agents/`, never `agents/`.
 
 Why build time and not runtime `` !`cat` ``: Claude Code's "allowed working directories" policy blocks runtime bash injections from reading files outside the session cwd, which is the case when the plugin is installed from the marketplace and used from another workspace. Inlining at build time makes the skills and agents self-contained.
 

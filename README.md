@@ -89,7 +89,7 @@ mazer-ai-plugin/
 ├── tools/
 │   ├── check-public-terms.sh            <-- confirms no private term is tracked
 │   ├── install-antigravity.sh           <-- Antigravity install / uninstall / list
-│   ├── sync-personas-conduct.sh         <-- inlines the shared blocks of personas/ into skills and agents
+│   ├── sync-personas-conduct.sh         <-- inlines the shared blocks of personas/ and generates agents/
 │   └── tests/
 └── mazer/                               <-- the plugin
     ├── .claude-plugin/plugin.json       <-- Claude Code manifest
@@ -98,7 +98,8 @@ mazer-ai-plugin/
     ├── hooks.json                       <-- Antigravity hooks
     ├── hooks/                           <-- hook scripts and their tests
     ├── skills/                          <-- skills, read by both Claude Code and Antigravity
-    ├── agents/                          <-- read-only reviewer agents
+    ├── claude-agents/                   <-- read-only reviewer agents, as Claude Code reads them
+    ├── agents/                          <-- the same agents for Antigravity, generated from claude-agents/
     ├── personas/                        <-- shared source blocks, synced into skills and agents
     ├── scripts/                         <-- Python CLI helpers (Azure DevOps, Jira/Redmine, mazer-explain)
     ├── video/                           <-- assets and pinned dependencies of the mazer-explain video

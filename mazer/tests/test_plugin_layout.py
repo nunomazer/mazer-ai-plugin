@@ -166,6 +166,107 @@ class TestPluginLayout(unittest.TestCase):
                     self.assertIn("ask the user to run /mazer-verify-git-config", text)
 
 
+CLAUDE_AGENTS_DIR = PLUGIN_DIR / "claude-agents"
+ANTIGRAVITY_AGENTS_DIR = PLUGIN_DIR / "agents"
+SYNC_SCRIPT = REPO_ROOT / "tools" / "sync-personas-conduct.sh"
+AGENT_TOOLS = {
+    "mazer-language-reviewer": ("Read, Grep, Glob", ["read_file"]),
+    "mazer-php-comment-reviewer": ("Read, Grep, Glob, Bash", ["read_file", "run_command", "manage_task"]),
+}
+
+
+def split_frontmatter(path):
+    match = re.match(r"^---\n(.*?)\n---\n(.*)$", path.read_text(encoding="utf-8"), re.DOTALL)
+    return dict(re.findall(r"(?m)^([A-Za-z][\w-]*): ?(.*)$", match.group(1))), match.group(2)
+
+
+def antigravity_agent(source, tools):
+    """O agente que o Antigravity lê: o texto da fonte do Claude Code, com o frontmatter no formato do Antigravity."""
+    fields, body = split_frontmatter(source)
+    lines = [
+        f"# Generated from claude-agents/{source.name} by tools/sync-personas-conduct.sh. Edit the source, then run the script.",
+        f"name: {fields['name']}",
+        f"description: {fields['description']}",
+        "tools:",
+        *[f"  - {tool}" for tool in tools],
+        "mainAgent: false",
+        "subagent: true",
+    ]
+    return "---\n" + "\n".join(lines) + "\n---\n" + body
+
+
+class TestAgents(unittest.TestCase):
+    """Claude Code lê os agentes de claude-agents/, pelo manifesto; o Antigravity lê agents/, gerado a partir deles."""
+
+    def test_claude_code_manifest_lists_the_claude_agents(self):
+        manifest = read_json(PLUGIN_DIR / ".claude-plugin" / "plugin.json")
+        self.assertEqual(manifest.get("agents"), [f"./claude-agents/{name}.md" for name in AGENT_TOOLS])
+        for name in AGENT_TOOLS:
+            self.assertTrue((CLAUDE_AGENTS_DIR / f"{name}.md").is_file(), name)
+
+    def test_claude_code_agents_keep_their_tools_and_model(self):
+        for name, (claude_tools, _) in AGENT_TOOLS.items():
+            fields, _ = split_frontmatter(CLAUDE_AGENTS_DIR / f"{name}.md")
+            with self.subTest(agent=name):
+                self.assertEqual(fields.get("tools"), claude_tools)
+                self.assertEqual(fields.get("model"), "sonnet")
+
+    def test_antigravity_agents_are_generated_from_the_claude_code_agents(self):
+        self.assertEqual(sorted(path.name for path in ANTIGRAVITY_AGENTS_DIR.glob("*.md")), sorted(f"{name}.md" for name in AGENT_TOOLS))
+        for name, (_, native_tools) in AGENT_TOOLS.items():
+            with self.subTest(agent=name):
+                actual = (ANTIGRAVITY_AGENTS_DIR / f"{name}.md").read_text(encoding="utf-8")
+                expected = antigravity_agent(CLAUDE_AGENTS_DIR / f"{name}.md", native_tools)
+                self.assertTrue(actual == expected, f"agents/{name}.md is stale: run tools/sync-personas-conduct.sh")
+
+
+class TestAgentGeneration(unittest.TestCase):
+    """O script de sincronização, rodado numa cópia do repositório."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        (self.tmp / "tools").mkdir()
+        shutil.copy2(SYNC_SCRIPT, self.tmp / "tools")
+        shutil.copytree(PLUGIN_DIR, self.tmp / "mazer", ignore=shutil.ignore_patterns("video", "tests", "__pycache__"))
+        self.source = self.tmp / "mazer" / "claude-agents" / "mazer-language-reviewer.md"
+        self.generated = self.tmp / "mazer" / "agents" / "mazer-language-reviewer.md"
+
+    def edit_source(self, old, new, extra=""):
+        text = self.source.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        self.source.write_text(text.replace(old, new, 1) + extra, encoding="utf-8")
+
+    def run_sync(self):
+        script = self.tmp / "tools" / SYNC_SCRIPT.name
+        return subprocess.run(["bash", str(script)], capture_output=True, text=True)
+
+    def test_sync_regenerates_the_antigravity_agent_after_a_source_edit(self):
+        self.edit_source("tools: Read, Grep, Glob", "tools: Read, Grep, Glob, WebFetch", extra="\nOne more line.\n")
+        result = self.run_sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        generated = self.generated.read_text(encoding="utf-8")
+        self.assertIn("tools:\n  - read_file\n  - search_web\nmainAgent: false\n", generated)
+        self.assertTrue(generated.endswith("\nOne more line.\n"))
+        self.assertIn("generated: mazer/agents/mazer-language-reviewer.md", result.stdout)
+
+    def test_sync_refuses_a_description_that_is_not_a_single_line(self):
+        before = self.generated.read_text(encoding="utf-8")
+        self.edit_source("description: Use to audit", "description: >-\n  Use to audit")
+        result = self.run_sync()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("description", result.stderr)
+        self.assertEqual(self.generated.read_text(encoding="utf-8"), before)
+
+    def test_sync_refuses_a_tool_with_no_antigravity_equivalent(self):
+        before = self.generated.read_text(encoding="utf-8")
+        self.edit_source("tools: Read, Grep, Glob", "tools: Read, NotebookEdit")
+        result = self.run_sync()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("NotebookEdit", result.stderr)
+        self.assertEqual(self.generated.read_text(encoding="utf-8"), before)
+
+
 SCRIPT_CALL = re.compile(r'(?:MAZER_ROOT="[^"\n]*"; )?python3 "[^"\n]*/scripts/([a-z_]+\.py)"')
 SKILLS_WITH_SCRIPTS = {"mazer-code-reviewer", "mazer-explain"}
 

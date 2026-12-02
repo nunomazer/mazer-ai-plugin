@@ -280,7 +280,7 @@ class TestProductOwnerSkill(unittest.TestCase):
         self.assertIn("`duplicata` (a trade bill, not a copy)", toolkit)
 
 
-AGENTS_DIR = PLUGIN_DIR / "agents"
+AGENTS_DIR = PLUGIN_DIR / "claude-agents"
 FIXTURES_DIR = PLUGIN_DIR / "tests" / "fixtures"
 LANGUAGE_REVIEW_COMMAND = SKILLS_DIR / "mazer-language-review" / "SKILL.md"
 LANGUAGE_REVIEWER_AGENT = AGENTS_DIR / "mazer-language-reviewer.md"
@@ -444,7 +444,7 @@ class TestAlreadyEnglishSurfaces(unittest.TestCase):
     SURFACES = (
         "skills/mazer-review-comments/SKILL.md",
         "skills/mazer-verify-git-config/SKILL.md",
-        "agents/mazer-php-comment-reviewer.md",
+        "claude-agents/mazer-php-comment-reviewer.md",
         "skills/git-discipline/SKILL.md",
         "skills/writing-php-comments/SKILL.md",
     )

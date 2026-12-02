@@ -13,5 +13,9 @@
       "description": "Onde /mazer-explain guarda os documentos. Vazio usa ~/.local/share/mazer-ai-plugin/mazer-explain.",
       "default": ""
     }
-  }
+  },
+  "agents": [
+    "./claude-agents/mazer-language-reviewer.md",
+    "./claude-agents/mazer-php-comment-reviewer.md"
+  ]
 }

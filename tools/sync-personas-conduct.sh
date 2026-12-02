@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Sync content between markers in the model-facing markdown of the plugin
-# (mazer/agents and mazer/skills, at any depth).
+# (mazer/claude-agents and mazer/skills, at any depth), then generate the
+# Antigravity agents in mazer/agents from mazer/claude-agents.
 #
 # Markers are pairs of HTML comments declaring their own source file:
 #   <!-- NAME BEGIN — synced from <repo-relative-path>[; ...optional text] -->
@@ -116,8 +117,74 @@ PY
         11) echo "unchanged: $name"; unchanged=$((unchanged + 1)) ;;
         *)  echo "ERROR processing $name (exit $rc):" >&2; echo "$out" >&2; exit 2 ;;
     esac
-done < <(find "$PLUGIN_DIR" -type d \( -name agents -o -name skills \) \
+done < <(find "$PLUGIN_DIR" -type d \( -name claude-agents -o -name skills \) \
              -exec find {} -type f -name '*.md' \; | sort)
+
+# Generate the Antigravity agents. Claude Code reads its agents from
+# claude-agents/, listed in .claude-plugin/plugin.json; Antigravity reads only
+# agents/, with its own tool names and fields. Each agents/<name>.md is the
+# body of claude-agents/<name>.md under an Antigravity frontmatter.
+mkdir -p "$PLUGIN_DIR/agents"
+while IFS= read -r source; do
+    target="$PLUGIN_DIR/agents/$(basename "$source")"
+    name="${target#"$REPO_ROOT/"}"
+    set +e
+    out=$(python3 - "$source" "$target" <<'PY' 2>&1
+import sys, re, pathlib
+source = pathlib.Path(sys.argv[1])
+target = pathlib.Path(sys.argv[2])
+
+# Claude Code tool -> Antigravity tools, as in Antigravity's guide for
+# importing Claude Code subagents. An unmapped name may hang an Antigravity
+# subagent, so an unknown tool stops the script.
+TOOLS = {
+    "Read": ["read_file"], "Glob": ["read_file"], "Grep": ["read_file"],
+    "Edit": ["edit_file"], "MultiEdit": ["edit_file"], "Write": ["write_file"],
+    "Bash": ["run_command", "manage_task"],
+    "WebSearch": ["search_web"], "WebFetch": ["search_web"],
+}
+
+match = re.match(r"^---\n(.*?)\n---\n(.*)$", source.read_text(encoding="utf-8"), re.DOTALL)
+if not match:
+    raise SystemExit(f"[ERROR] {source.name}: no frontmatter")
+fields = dict(re.findall(r"(?m)^([A-Za-z][\w-]*): ?(.*)$", match.group(1)))
+for key in ("name", "description", "tools"):
+    if not fields.get(key):
+        raise SystemExit(f"[ERROR] {source.name}: frontmatter without '{key}'")
+# The generated frontmatter copies the description line as is, so it must be
+# a single-line plain value, not a block scalar or a value folded over lines.
+if fields["description"][:1] in ">|" or re.search(r"(?m)^description: .*\n[ \t]", match.group(1)):
+    raise SystemExit(f"[ERROR] {source.name}: description must be a single line")
+
+tools = []
+for tool in (t.strip() for t in fields["tools"].split(",")):
+    if tool not in TOOLS:
+        raise SystemExit(f"[ERROR] {source.name}: tool '{tool}' has no Antigravity equivalent in TOOLS")
+    tools += [t for t in TOOLS[tool] if t not in tools]
+
+lines = [
+    f"# Generated from claude-agents/{source.name} by tools/sync-personas-conduct.sh. Edit the source, then run the script.",
+    f"name: {fields['name']}",
+    f"description: {fields['description']}",
+    "tools:",
+    *[f"  - {tool}" for tool in tools],
+    "mainAgent: false",
+    "subagent: true",
+]
+new = "---\n" + "\n".join(lines) + "\n---\n" + match.group(2)
+if target.exists() and target.read_text(encoding="utf-8") == new:
+    sys.exit(11)  # already generated
+target.write_text(new, encoding="utf-8")
+PY
+)
+    rc=$?
+    set -e
+    case $rc in
+        0)  echo "generated: $name"; updated=$((updated + 1)) ;;
+        11) echo "unchanged: $name"; unchanged=$((unchanged + 1)) ;;
+        *)  echo "ERROR generating $name (exit $rc):" >&2; echo "$out" >&2; exit 2 ;;
+    esac
+done < <(find "$PLUGIN_DIR/claude-agents" -maxdepth 1 -type f -name '*.md' | sort)
 
 echo "---"
 echo "Updated: $updated  Unchanged: $unchanged  Skipped (no markers): $skipped"
