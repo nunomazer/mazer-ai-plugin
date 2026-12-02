@@ -10,18 +10,18 @@ A **public Claude Code marketplace** with one plugin, `mazer` (under `mazer/`), 
 
 When a user request describes a desired BEHAVIOR (workflow rule, agent
 capability, hook, etc.), the DEFAULT classification is:
-- "This is a tool to be built inside `plugins/<sub-plugin>/`"
+- "This is a tool to be built inside `mazer/`"
 - NOT "this is a tweak to ~/.claude/* on the user's machine"
 
 Only touch user-account config (`~/.claude/CLAUDE.md`, `settings.json`)
 when:
 1. The user explicitly says "na minha conta", "no settings.json", or similar.
 2. The behaviour literally cannot be expressed as a plugin component.
-3. A plugin "doctor" command (like `/mazer-verify-git-config`) needs to
-   verify/sync user-level state — in which case the command lives in the
+3. A plugin "doctor" skill (like `/mazer-verify-git-config`) needs to
+   verify/sync user-level state — in which case the skill lives in the
    plugin and asks for confirmation before writing.
 
-Red flag: you are about to write a file outside `plugins/<name>/` or
+Red flag: you are about to write a file outside `mazer/`, `tools/` or
 `docs/`. Pause and reclassify.
 
 The user uses multiple Claude Code accounts in custom config directories.
@@ -49,21 +49,21 @@ official `settings.json` flag.
 
 ## Conventions
 
-- **Naming.** Prefix commands and agents with `mazer-`. Skills don't need the prefix because they live under unique paths and are gated by their `description:` frontmatter.
+- **Naming.** Skills the user invokes and agents carry the `mazer-` prefix: Antigravity calls a skill by its bare name, with no plugin namespace, so the prefix prevents collisions. Skills only the model triggers don't need it.
+- **No commands.** There is no `commands/` folder: a skill the user invokes is a skill with `argument-hint` and `disable-model-invocation: true` in its frontmatter. Leave `disable-model-invocation` out when another skill calls it (today, `mazer-explain`).
 - **Skill triggers.** A skill is auto-discovered via `skills/**/SKILL.md` scanning. Its `description:` MUST describe **when** to use it.
 - **Hooks.** A plugin may declare `hooks/hooks.json`. Hooks only fire when that plugin is enabled in the active workspace.
 - **READMEs are for humans.** Use `README.md` (root and per plugin) for human context (installation, layout, links). Do NOT put model-facing instructions there — those go in skills/agents/CLAUDE.md.
 
-## Adding a skill / agent / hook / command
+## Adding a skill / agent / hook
 
 Prefer the installed `plugin-dev:*` skills:
 - `plugin-dev:skill-development` for skills
 - `plugin-dev:agent-development` for agents
 - `plugin-dev:hook-development` for hooks
-- `plugin-dev:command-development` for commands
 - `plugin-dev:plugin-structure` for layout questions
 
-After changes, run the `plugin-dev:plugin-validator` agent on `mazer`.
+After changes, run `claude plugin validate mazer`, `agy plugin validate mazer` and the `plugin-dev:plugin-validator` agent on `mazer`.
 
 ## Hard rules
 

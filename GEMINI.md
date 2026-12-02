@@ -9,27 +9,27 @@ A **public plugin repository** supporting both **Claude Code** and **Antigravity
 ## Mental Model: This Repo Builds Tools, Not Local Configs
 
 When a user request describes a desired BEHAVIOR (workflow rule, agent capability, hook, etc.), the DEFAULT classification is:
-- "This is a tool/skill/hook to be built inside `plugins/<sub-plugin>/`"
+- "This is a tool/skill/hook to be built inside `mazer/`"
 - NOT "this is a tweak to ~/.gemini/* or ~/.claude/* on the user's machine"
 
-Red flag: you are about to write a file outside `plugins/<name>/`, `docs/`, or `tools/`. Pause and reclassify.
+Red flag: you are about to write a file outside `mazer/`, `docs/`, or `tools/`. Pause and reclassify.
 
 ## Dual-Harness Support (Claude Code + Antigravity)
 
-Every sub-plugin maintains dual-harness compatibility:
+The plugin `mazer` keeps dual-harness compatibility:
 1. **Manifests:**
-   - Claude Code: `plugins/<name>/.claude-plugin/plugin.json` and root `.claude-plugin/marketplace.json`.
-   - Antigravity: `plugins/<name>/plugin.json`.
+   - Claude Code: `mazer/.claude-plugin/plugin.json` and root `.claude-plugin/marketplace.json`.
+   - Antigravity: `mazer/plugin.json`.
 2. **Skills:**
-   - Stored in `plugins/<name>/skills/<skill-name>/SKILL.md`.
-   - Shared 1:1 between both harnesses (identical YAML frontmatter `name:` and `description:`).
-3. **Personas / Commands:**
-   - Claude commands live in `plugins/<name>/commands/*.md`.
-   - Antigravity skills live in `plugins/<name>/skills/<cmd-name>/SKILL.md`.
-   - **Always run `tools/sync-personas-conduct.sh`** after editing commands or personas. It mirrors commands to skills and synchronizes shared conduct blocks.
+   - Stored in `mazer/skills/<skill-name>/SKILL.md` and read by both harnesses. There is no `commands/` folder.
+   - A skill the user invokes carries `argument-hint` and `disable-model-invocation: true` in its frontmatter; Antigravity accepts both fields.
+   - Skills the user invokes and agents carry the `mazer-` prefix, because Antigravity calls a skill by its bare name.
+3. **Personas:**
+   - Shared blocks live in `mazer/personas/`. **Always run `tools/sync-personas-conduct.sh`** after editing one; it inlines them into the skills and agents that declare their markers.
 4. **Hooks:**
-   - Claude: `plugins/<name>/hooks/hooks.json` (events on `Bash`).
-   - Antigravity: `plugins/<name>/hooks.json` (events on `run_command` with stdout JSON contract).
+   - Claude: `mazer/hooks/hooks.json` (events on `Bash`).
+   - Antigravity: `mazer/hooks.json` (events on `run_command` with stdout JSON contract).
+5. **Validation:** run `claude plugin validate mazer` and `agy plugin validate mazer` after changes.
 
 ## Conventions
 
