@@ -79,7 +79,8 @@ mazer-ai-plugin/
 
 ## Riscos a conferir na execução
 
-- O espelhamento atual grava só `name` e `description` no frontmatter das skills. Se o Antigravity recusar `argument-hint` ou `disable-model-invocation`, uma etapa pequena de geração continua existindo só para ele.
+- O espelhamento atual grava só `name` e `description` no frontmatter das skills. Conferido em 2026-12-01 numa cópia temporária: `agy plugin validate` aceita `argument-hint`, `allowed-tools` e `disable-model-invocation` sem aviso, e o Claude Code também. Nenhuma etapa de geração é necessária.
+- Fora do escopo, registrado para depois: no Antigravity, os dois agentes não carregam (`tools` em texto em vez de lista, e `model: sonnet` não é aceito), e o corpo de `mazer-code-reviewer`, `mazer-engineer`, `mazer-explain` e `mazer-po` passa de 24000 bytes, o limite que o Antigravity carrega.
 - `claude plugin validate` e uma instalação a partir do marketplace local confirmam que o Claude Code carrega o plugin renomeado e que cada skill aparece uma vez.
 
 ## Verificação
