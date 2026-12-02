@@ -51,6 +51,7 @@ official `settings.json` flag.
 
 - **Naming.** Skills the user invokes and agents carry the `mazer-` prefix: Antigravity calls a skill by its bare name, with no plugin namespace, so the prefix prevents collisions. Skills only the model triggers don't need it.
 - **No commands.** There is no `commands/` folder: a skill the user invokes is a skill with `argument-hint` and `disable-model-invocation: true` in its frontmatter. Leave `disable-model-invocation` out when another skill calls it (today, `mazer-explain`).
+- **Script paths in skills.** Call a bundled script as `MAZER_ROOT="${CLAUDE_PLUGIN_ROOT}"; python3 "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/<script>"`. Claude Code replaces only the exact token `${CLAUDE_PLUGIN_ROOT}` in skill text and does not export it to the Bash shell, so `${CLAUDE_PLUGIN_ROOT:-…}` always falls back; Antigravity replaces nothing, so the shell default applies there.
 - **Skill triggers.** A skill is auto-discovered via `skills/**/SKILL.md` scanning. Its `description:` MUST describe **when** to use it.
 - **Hooks.** A plugin may declare `hooks/hooks.json`. Hooks only fire when that plugin is enabled in the active workspace.
 - **READMEs are for humans.** Use `README.md` (root and per plugin) for human context (installation, layout, links). Do NOT put model-facing instructions there — those go in skills/agents/CLAUDE.md.

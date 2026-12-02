@@ -221,10 +221,12 @@ You **do not** use coderabbit (unsuitable by default for confidential code).
 
 The plugin provides Python stdlib utilities for platform integration:
 - Azure DevOps Server / Services:
-  `python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/ado.py"`
+  `MAZER_ROOT="${CLAUDE_PLUGIN_ROOT}"; python3 "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/ado.py"`
 - Jira and Redmine:
-  `python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/tickets.py"`
+  `MAZER_ROOT="${CLAUDE_PLUGIN_ROOT}"; python3 "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/tickets.py"`
 - GitHub: uses the `gh` CLI natively.
+
+Keep the `MAZER_ROOT=` prefix in every call: Claude Code writes the plugin's folder into it when it loads this skill; where nothing is written, as in Antigravity, the path falls back to `~/.gemini/config/plugins/mazer`.
 
 ## Phase 1 — Context and Scope Ingestion
 

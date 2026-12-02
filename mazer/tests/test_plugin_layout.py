@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 import json
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -160,6 +164,71 @@ class TestPluginLayout(unittest.TestCase):
                 self.assertNotRegex(text, r"settings\.json — run /mazer-verify-git-config")
                 if "Blocked: the commit message carries" in text and "/mazer-verify-git-config" in text:
                     self.assertIn("ask the user to run /mazer-verify-git-config", text)
+
+
+SCRIPT_CALL = re.compile(r'(?:MAZER_ROOT="[^"\n]*"; )?python3 "[^"\n]*/scripts/([a-z_]+\.py)"')
+SKILLS_WITH_SCRIPTS = {"mazer-code-reviewer", "mazer-explain"}
+
+
+def resolve_script_call(call, home):
+    """Caminho do script que o bash monta para a chamada, num ambiente sem CLAUDE_PLUGIN_ROOT, como o do modelo."""
+    command = call.replace('python3 "', "printf '%s' \"", 1)
+    env = {"HOME": str(home), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+    return subprocess.run(["bash", "-c", command], env=env, capture_output=True, text=True, check=True).stdout
+
+
+class TestScriptPaths(unittest.TestCase):
+    """Claude Code troca só o token exato ${CLAUDE_PLUGIN_ROOT} no texto da skill; o Antigravity não troca nada."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def script_calls(self):
+        calls = {}
+        for skill_dir in sorted(SKILLS_DIR.iterdir()):
+            body = skill_body(skill_dir.name)
+            found = [match for match in SCRIPT_CALL.finditer(body)]
+            if found:
+                calls[skill_dir.name] = (body, found)
+            for line in body.splitlines():
+                if re.search(r'python3 "[^"\n]*/scripts/', line):
+                    with self.subTest(skill=skill_dir.name, line=line.strip()[:80]):
+                        self.assertRegex(line, SCRIPT_CALL)
+        self.assertEqual(set(calls), SKILLS_WITH_SCRIPTS)
+        return calls
+
+    def test_plugin_root_token_is_never_given_a_shell_default(self):
+        for path in model_facing_files():
+            with self.subTest(path=str(path.relative_to(PLUGIN_DIR))):
+                count = path.read_text(encoding="utf-8").count("${CLAUDE_PLUGIN_ROOT:-")
+                self.assertEqual(count, 0, "Claude Code substitutes only the exact ${CLAUDE_PLUGIN_ROOT} token")
+
+    def test_script_calls_resolve_in_claude_code(self):
+        root = self.tmp / "plugin root" / "mazer"
+        root.parent.mkdir()
+        root.symlink_to(PLUGIN_DIR)
+        home = self.tmp / "home"
+        home.mkdir()
+        for skill, (body, _) in self.script_calls().items():
+            loaded = body.replace("${CLAUDE_PLUGIN_ROOT}", str(root))
+            for match in SCRIPT_CALL.finditer(loaded):
+                with self.subTest(skill=skill, call=match.group(0)[-60:]):
+                    path = resolve_script_call(match.group(0), home)
+                    self.assertEqual(path, f"{root}/scripts/{match.group(1)}")
+                    self.assertTrue(Path(path).is_file())
+
+    def test_script_calls_resolve_in_antigravity_global_install(self):
+        home = self.tmp / "home"
+        plugins = home / ".gemini" / "config" / "plugins"
+        plugins.mkdir(parents=True)
+        (plugins / "mazer").symlink_to(PLUGIN_DIR)
+        for skill, (_, found) in self.script_calls().items():
+            for match in found:
+                with self.subTest(skill=skill, call=match.group(0)[-60:]):
+                    path = resolve_script_call(match.group(0), home)
+                    self.assertEqual(path, f"{plugins}/mazer/scripts/{match.group(1)}")
+                    self.assertTrue(Path(path).is_file())
 
 
 if __name__ == "__main__":

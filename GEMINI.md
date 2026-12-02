@@ -24,6 +24,7 @@ The plugin `mazer` keeps dual-harness compatibility:
    - Stored in `mazer/skills/<skill-name>/SKILL.md` and read by both harnesses. There is no `commands/` folder.
    - A skill the user invokes carries `argument-hint` and `disable-model-invocation: true` in its frontmatter; Antigravity accepts both fields.
    - Skills the user invokes and agents carry the `mazer-` prefix, because Antigravity calls a skill by its bare name.
+   - A skill calls a bundled script as `MAZER_ROOT="${CLAUDE_PLUGIN_ROOT}"; python3 "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/<script>"`. Claude Code replaces only the exact token `${CLAUDE_PLUGIN_ROOT}` in the skill text and does not export it to the shell; Antigravity replaces nothing, so the shell default applies.
 3. **Personas:**
    - Shared blocks live in `mazer/personas/`. **Always run `tools/sync-personas-conduct.sh`** after editing one; it inlines them into the skills and agents that declare their markers.
 4. **Hooks:**

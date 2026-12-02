@@ -176,7 +176,7 @@ class TestExplainSkills(unittest.TestCase):
 
     def test_entry_skill_references_the_renderer_with_the_plugin_root_pattern(self):
         text = orchestration_text()
-        root = "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer}"
+        root = "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}"
         self.assertIn(f"{root}/scripts/explain_render.py", text)
         self.assertIn(f"{root}/scripts/tickets.py", text)
         self.assertIn(f"{root}/scripts/ado.py", text)
@@ -2183,7 +2183,7 @@ class TestPhase5aReviewFixes(unittest.TestCase):
             'explain_render.py" --reader-text --input "<json-path>" --out "<json-path>.reader.txt"',
             reader,
         )
-        self.assertIn('python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/explain_render.py" --reader-text', reader)
+        self.assertIn('MAZER_ROOT="${CLAUDE_PLUGIN_ROOT}"; python3 "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/explain_render.py" --reader-text', reader)
         for text in (skill_text("mazer-explain"),):
             self.assertNotIn('.reader.txt" <<\'PY\'', text)
             self.assertNotIn("Interação: {interaction['title']}", text)
@@ -2537,10 +2537,11 @@ class TestVideoRules(unittest.TestCase):
 class TestVideoFlow(unittest.TestCase):
     """Orquestração do vídeo, da triagem à entrega, com as linhas de comando como foram construídas."""
 
-    ROOT = "${CLAUDE_PLUGIN_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/"
-    SCENES = 'python3 "' + ROOT + 'explain_scenes.py"'
-    VIDEO = 'python3 "' + ROOT + 'explain_video.py"'
-    RENDER = 'python3 "' + ROOT + 'explain_render.py"'
+    ROOT = "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/"
+    CALL = 'MAZER_ROOT="${CLAUDE_PLUGIN_ROOT}"; python3 "' + ROOT
+    SCENES = CALL + 'explain_scenes.py"'
+    VIDEO = CALL + 'explain_video.py"'
+    RENDER = CALL + 'explain_render.py"'
     PIPELINE = (
         "Script",
         "Script validation",

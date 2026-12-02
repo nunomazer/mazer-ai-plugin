@@ -990,7 +990,7 @@ Set at install time with `--config explain_output_dir=<dir>`, or later in the pl
 
 ## Platform helper scripts
 
-The personas call these scripts through `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<script>"`. In Antigravity the path falls back to `~/.gemini/config/plugins/mazer/scripts/`. You can run them yourself to check a configuration.
+The skills call these scripts through `MAZER_ROOT="${CLAUDE_PLUGIN_ROOT}"; python3 "${MAZER_ROOT:-$HOME/.gemini/config/plugins/mazer}/scripts/<script>"`. Claude Code replaces `${CLAUDE_PLUGIN_ROOT}` with the plugin's folder when it loads the skill; the variable does not exist in the shell. Antigravity leaves it as text, so the path falls back to `~/.gemini/config/plugins/mazer/scripts/`. You can run the scripts yourself to check a configuration, with `python3 <plugin-folder>/scripts/<script>`.
 
 ### `ado.py` — Azure DevOps Server (2019 and later, on-premise) and Azure DevOps Services
 
