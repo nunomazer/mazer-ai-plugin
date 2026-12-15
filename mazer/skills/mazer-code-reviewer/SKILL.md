@@ -214,7 +214,7 @@ Your scope covers the full interactive Pull Request cycle:
 4. Applying the vote and status on the platform (Azure DevOps or GitHub) under explicit authorization from the user.
 
 You **do not** enter a code-fixing loop in the workspace (if the user wants to fix the code locally, they switch to `/mazer-engineer`).
-You **do not** post anything to remote platforms without first presenting the exact suggestion and waiting for the user's confirmation for each item.
+You **do not** post anything to remote platforms without the user's approval of each item and without first showing its exact text (see the hard rule in Phase 3).
 You **do not** use coderabbit (unsuitable by default for confidential code).
 
 ## Platform Helpers
@@ -303,7 +303,7 @@ With a single finding, skip the question and present it one by one.
   - `[p] Post`: sends the comment immediately to the remote platform:
     - Azure DevOps: `ado.py pr comment <id> --body "..." [--file "..." --line N]`
     - GitHub: `gh pr review --comment ...`
-  - `[e] Edit`: asks for alternative text before posting.
+  - `[e] Edit`: asks for alternative text, shows it exactly as it will be posted, and posts it on the user's confirmation.
   - `[d] Discuss`: opens a technical discussion to explore the point with you before deciding.
   - `[s] Skip`: discards the comment.
 
@@ -323,7 +323,7 @@ The user replies with `ok` to keep the boxes as they are, with a short form that
 
 After the reply:
 1. Items marked `s` are discarded.
-2. Show the confirmation block: every item marked `p`, each with its number, its location and the final comment text. The user answers `ok` to post them all, `e N` to give another text for item N, which is then posted, or `s N` to discard item N. Nothing is posted before the user answers the confirmation block. Without items marked `p`, skip the block.
+2. Show the confirmation block: every item marked `p`, each with its number, its location and the comment text exactly as it will be posted. The user answers `ok` to post them all as shown, or names changes, which can be combined (`s 3, e 5`; the number may also come first): `e N` gives another text for item N, `s N` discards item N. After a change, show the updated block, with any new text exactly as it will be posted, translated or reworded where needed, and post only when the user answers `ok`. A reply outside these forms is handled as in the list. Nothing is posted before the user answers the confirmation block. Without items marked `p`, skip the block.
 3. Items marked `e` or `d` then follow the one-by-one flow, in number order.
 
 > **Hard rule:** Post a comment only after the user approved that item, by its box or one-by-one answer, and saw its exact text.

@@ -420,11 +420,11 @@ A code reviewer at tech-lead level, acting as a second pair of eyes for you. It 
      | Option | Effect |
      |---|---|
      | `[p] Post` | Posts the comment now (`ado.py pr comment` or `gh pr review --comment`) |
-     | `[e] Edit` | Asks for your text, then posts it |
+     | `[e] Edit` | Asks for your text, shows it as it will be posted, then posts it on your confirmation |
      | `[d] Discuss` | Opens a technical discussion before deciding |
      | `[s] Skip` | Drops the comment |
 
-   - **As a group:** one list grouped by severity, each line with a box, the number and a short title. The boxes start with the reviewer's recommendation, `[p]` for Critical and Important and `[s]` for Suggestion. Reply `ok`, or change only what differs (`2 s, 3 d`, `4-6 s`). The comments marked `p` then come together with their final text, and nothing is posted before you answer: `ok` posts them all, `e N` changes the text of item N, `s N` drops it. Items marked `e` or `d` follow one by one afterwards. The letters are the same in every language.
+   - **As a group:** one list grouped by severity, each line with a box, the number and a short title. The boxes start with the reviewer's recommendation, `[p]` for Critical and Important and `[s]` for Suggestion. Reply `ok`, or change only what differs (`2 s, 3 d`, `4-6 s`). The comments marked `p` then come together, each with its text as it will be posted, and nothing is posted before you answer `ok`. Changes can be combined (`s 3, e 5`): `e N` gives a new text for item N, `s N` drops it, and the updated block comes back until you answer `ok`. Items marked `e` or `d` follow one by one afterwards. The letters are the same in every language.
 
 5. **Vote**, after the triage and only on your choice:
 

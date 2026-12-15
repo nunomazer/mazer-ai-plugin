@@ -301,6 +301,24 @@ class TestCodeReviewerTriage(unittest.TestCase):
         follow_up = self.triage.index("Items marked `e` or `d`")
         self.assertLess(block, follow_up)
 
+    def test_confirmation_block_changes_combine_and_post_only_on_ok(self):
+        for text in (
+            "exactly as it will be posted",
+            "which can be combined (`s 3, e 5`",
+            "After a change, show the updated block",
+            "post only when the user answers `ok`",
+            "A reply outside these forms is handled as in the list",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(text, self.triage)
+
+    def test_one_by_one_edit_shows_the_text_as_it_will_be_posted(self):
+        self.assertIn("`[e] Edit`: asks for alternative text, shows it exactly as it will be posted, and posts it on the user's confirmation.", self.triage)
+
+    def test_domain_lens_requires_approval_of_each_item_and_its_exact_text(self):
+        self.assertIn("without the user's approval of each item and without first showing its exact text", self.text)
+        self.assertNotIn("waiting for the user's confirmation for each item", self.text)
+
     def test_hard_rule_requires_the_box_and_the_exact_text(self):
         self.assertIn("> **Hard rule:** Post a comment only after the user approved that item, by its box or one-by-one answer, and saw its exact text.", self.triage)
 
