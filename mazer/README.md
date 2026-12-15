@@ -413,15 +413,18 @@ A code reviewer at tech-lead level, acting as a second pair of eyes for you. It 
 
 1. **Context.** Detects the provider and the PR (`--pr`, or the PR of the current branch through `gh` or `ado.py`). Reads the linked work items, the ticket keys found in the PR title or branch name, the pipeline files (`.azure-pipelines/`, `azure-pipelines.yml`, `*.eyml`, `*.yml`, `.github/workflows/*.yml`), the guideline documents (`CONTRIBUTING.md`, `REVIEW.md`, `docs/`, `CLAUDE.md`, `GEMINI.md`) and the local diff against the target branch. Without requirements on a complex diff, it stops and asks for them instead of reviewing formatting.
 2. **Analysis**, through three lenses: compliance with the requirements (including unrequested scope), compliance with pipeline and repository rules, and architectural quality and risk (abstraction leaks, concurrency, performance, OWASP, missing tests).
-3. **Report** in the terminal: summary, compliance, findings by severity — Critical (blocking), Important, Suggestion — and strengths with `file:line`.
-4. **Triage**, one proposed comment at a time, general or inline at `path:line`:
+3. **Report** in the terminal: summary, compliance, findings numbered by severity — Critical (blocking), Important, Suggestion — and strengths with `file:line`.
+4. **Triage.** With two findings or more, it first asks whether you decide them one by one or as a group.
+   - **One by one:** one proposed comment at a time, general or inline at `path:line`, under a header with its number and severity (`Item 3 of 7 · Important · inline src/x.php:42`):
 
-   | Option | Effect |
-   |---|---|
-   | `[p] Post` | Posts the comment now (`ado.py pr comment` or `gh pr review --comment`) |
-   | `[e] Edit` | Asks for your text, then posts it |
-   | `[d] Discuss` | Opens a technical discussion before deciding |
-   | `[s] Skip` | Drops the comment |
+     | Option | Effect |
+     |---|---|
+     | `[p] Post` | Posts the comment now (`ado.py pr comment` or `gh pr review --comment`) |
+     | `[e] Edit` | Asks for your text, then posts it |
+     | `[d] Discuss` | Opens a technical discussion before deciding |
+     | `[s] Skip` | Drops the comment |
+
+   - **As a group:** one list grouped by severity, each line with a box, the number and a short title. The boxes start with the reviewer's recommendation, `[p]` for Critical and Important and `[s]` for Suggestion. Reply `ok`, or change only what differs (`2 s, 3 d`, `4-6 s`). The comments marked `p` then come together with their final text, and nothing is posted before you answer: `ok` posts them all, `e N` changes the text of item N, `s N` drops it. Items marked `e` or `d` follow one by one afterwards. The letters are the same in every language.
 
 5. **Vote**, after the triage and only on your choice:
 
@@ -434,7 +437,7 @@ With `--explain`, or on a PR of high architectural impact, it runs `/mazer-expla
 
 ### What it does not do
 
-- Post comments in bulk: each one is confirmed.
+- Post a comment whose text you have not seen.
 - Fix code in the workspace: switch to `/mazer-engineer` for that.
 - Use coderabbit, which is unsuitable by default for confidential code.
 
@@ -470,7 +473,7 @@ Builds a document that helps you understand a target before you review, approve 
 
 ### Integration with the other personas
 
-- `/mazer-code-reviewer --explain` runs `/mazer-explain` on the PR before the item-by-item triage.
+- `/mazer-code-reviewer --explain` runs `/mazer-explain` on the PR before the triage.
 - `/mazer-engineer --handoff` offers `/mazer-explain` on the delivered branch, as documentation for the team and the PR description.
 
 ### Targets

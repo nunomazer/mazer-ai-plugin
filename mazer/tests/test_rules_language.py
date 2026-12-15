@@ -266,6 +266,45 @@ class TestCodeReviewerCommand(unittest.TestCase):
         self.assertEqual(portuguese_words(english_text(path)), [])
 
 
+REVIEWER_SKILL = SKILLS_DIR / "mazer-code-reviewer" / "SKILL.md"
+
+
+class TestCodeReviewerTriage(unittest.TestCase):
+    def setUp(self):
+        self.text = REVIEWER_SKILL.read_text(encoding="utf-8")
+        start = self.text.index("### 2. Triage (comment suggestions)")
+        self.triage = self.text[start : self.text.index("### 3. Vote and final status")]
+
+    def test_summary_numbers_the_findings_in_severity_order(self):
+        self.assertIn("Number the findings from 1 to N in severity order", self.text)
+
+    def test_first_question_chooses_between_one_by_one_and_group(self):
+        for text in ("`[i] One by one`", "`[g] As a group`", "With a single finding, skip the question", "Without findings, go to the vote"):
+            with self.subTest(text=text):
+                self.assertIn(text, self.triage)
+
+    def test_one_by_one_keeps_the_options_and_shows_severity_in_the_header(self):
+        for text in ("`Item 3 of 7 · Important · inline src/x.php:42`", "`[p] Post`", "`[e] Edit`", "`[d] Discuss`", "`[s] Skip`"):
+            with self.subTest(text=text):
+                self.assertIn(text, self.triage)
+
+    def test_group_boxes_start_with_the_recommendation_and_accept_short_replies(self):
+        for text in ("`[p]` for Critical and Important, `[s]` for Suggestion", "`ok`", "`2 s, 3 d`", "`4-6 s`", "The letters are the same in every language", "ask again before applying anything"):
+            with self.subTest(text=text):
+                self.assertIn(text, self.triage)
+
+    def test_confirmation_block_comes_before_any_post_then_edit_and_discuss_then_vote(self):
+        for text in ("`e N`", "`s N`", "Nothing is posted before the user answers the confirmation block", "Without items marked `p`, skip the block"):
+            with self.subTest(text=text):
+                self.assertIn(text, self.triage)
+        block = self.triage.index("confirmation block")
+        follow_up = self.triage.index("Items marked `e` or `d`")
+        self.assertLess(block, follow_up)
+
+    def test_hard_rule_requires_the_box_and_the_exact_text(self):
+        self.assertIn("> **Hard rule:** Post a comment only after the user approved that item, by its box or one-by-one answer, and saw its exact text.", self.triage)
+
+
 class TestProductOwnerSkill(unittest.TestCase):
     def test_product_owner_is_english(self):
         command = SKILLS_DIR / "mazer-product-owner" / "SKILL.md"

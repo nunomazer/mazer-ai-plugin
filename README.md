@@ -10,7 +10,7 @@ This repository is a **marketplace** with one plugin, `mazer`. It gives the assi
 |---|---|
 | `/mazer-product-owner` | Senior PO / requirements engineer: technical spikes and product discovery, specs as user stories, epics, use cases, BDD or Jira cards, optionally created in Jira/Confluence |
 | `/mazer-engineer` | Senior engineer: spec, plan, execution, and answering a received code review |
-| `/mazer-code-reviewer` | Tech lead reviewing a PR (GitHub, Azure DevOps or local) against its ticket and the repository's pipeline rules, with item-by-item triage and vote |
+| `/mazer-code-reviewer` | Tech lead reviewing a PR (GitHub, Azure DevOps or local) against its ticket and the repository's pipeline rules, with triage one by one or as a group, and vote |
 | `/mazer-explain` | Study document (text, diagrams, quiz, interaction) or narrated video about a PR, branch, spec, plan or ticket |
 | `/mazer-language-review` | Audits a document's prose against the language register and applies approved rewrites |
 | `/mazer-review-comments` | Audits comments and DocBlocks in PHP, Blade and Twig |
