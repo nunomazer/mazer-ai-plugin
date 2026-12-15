@@ -66,7 +66,7 @@ class TestPluginLayout(unittest.TestCase):
             with self.subTest(path=relative):
                 manifest = read_json(PLUGIN_DIR / relative)
                 self.assertEqual(manifest["name"], "mazer")
-                self.assertEqual(manifest["version"], "2.0.0")
+                self.assertEqual(manifest["version"], "2.1.0")
 
     def test_marketplace_entry_and_rename(self):
         marketplace = read_json(REPO_ROOT / ".claude-plugin" / "marketplace.json")

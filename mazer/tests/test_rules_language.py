@@ -515,10 +515,10 @@ class TestAlreadyEnglishSurfaces(unittest.TestCase):
         command = (SKILLS_DIR / "mazer-review-comments" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("plus the user's language for the prose of the report", command)
 
-    def test_version_is_2_0_0(self):
+    def test_version_is_2_1_0(self):
         for relative in (".claude-plugin/plugin.json", "plugin.json"):
             with self.subTest(path=relative):
-                self.assertIn('"version": "2.0.0"', (PLUGIN_DIR / relative).read_text(encoding="utf-8"))
+                self.assertIn('"version": "2.1.0"', (PLUGIN_DIR / relative).read_text(encoding="utf-8"))
 
 
 NEW_PLACEHOLDERS = frozenset(
